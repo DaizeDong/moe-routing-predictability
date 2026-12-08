@@ -1,0 +1,14 @@
+# Analysis, figures and replays (CPU)
+numpy>=2.0
+scipy>=1.10
+pandas>=2.0
+matplotlib>=3.7
+numba>=0.59
+pyarrow>=14        # parquet reads in predictors/
+# Fork collection and predictor training (GPU)
+torch
+transformers        # the six newer models need a recent release; see collect/models.yaml
+safetensors>=0.4   # router weights in predictors/ (installed with transformers)
+pyyaml>=6          # collect/models.yaml (installed with transformers)
+vllm>=0.10.1       # collect/fork_generate.py; the original run used vLLM 0.10.1
+datasets>=2.19     # only collect/build_prompts.py pool

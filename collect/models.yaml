@@ -1,0 +1,81 @@
+# Eleven of the sixteen MoE models of the paper: the five fully analyzed checkpoints
+# (group fork10) and the six further models (group newer).
+# Each key is also the default output folder name under data/fork/.
+# revision: the Hugging Face commit the original collection used. Pass it to
+# fork_generate.py and fork_capture.py (they do so automatically when you give
+# the key instead of a repo id).
+#
+# group "fork10": collected with this exact pipeline (vLLM trunk and branches,
+#   then Hugging Face teacher-forced replay).
+# group "newer": the six newer models were originally collected by a separate
+#   Hugging Face sampler with the same design (same prompts, forks at
+#   t = 16, 64, 256, K = 8 branches of 64 steps, temperature 0.8, top-p 0.95,
+#   seeds derived per prompt). Running them through this pipeline gives the same
+#   estimand, but not the same random draws.
+
+models:
+  Qwen3-30B-A3B-Instruct-2507:
+    repo: Qwen/Qwen3-30B-A3B-Instruct-2507
+    revision: 0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe
+    group: fork10
+    tensor_parallel: 2
+  Qwen3-30B-A3B-Thinking-2507:
+    repo: Qwen/Qwen3-30B-A3B-Thinking-2507
+    revision: 144afc2f379b542fdd4e85a1fcd5e1f79112d95d
+    group: fork10
+    tensor_parallel: 2
+  Moonlight-16B-A3B-Instruct:
+    repo: moonshotai/Moonlight-16B-A3B-Instruct
+    revision: 4e735b07a89f73647dfab71ab91b840f362ede5b
+    group: fork10
+    tensor_parallel: 1
+    notes: eager mode in vLLM and eager attention in Hugging Face replay (set automatically).
+  Instella-MoE-16B-A3B-SFT:
+    repo: amd/Instella-MoE-16B-A3B-SFT
+    revision: e97bf86631d85145337af75b65de42d645792659
+    group: fork10
+    tensor_parallel: 1
+    notes: vLLM needs the instella_vllm.py registration shim (loaded automatically, tensor parallel 1 only).
+  Instella-MoE-16B-A3B-Think:
+    repo: amd/Instella-MoE-16B-A3B-Think
+    revision: 74d28c1a8425583d7805b58e2caa9c13d6b62929
+    group: fork10
+    tensor_parallel: 1
+    notes: vLLM needs the instella_vllm.py registration shim (loaded automatically, tensor parallel 1 only).
+  deepseek-v2-lite:
+    repo: deepseek-ai/DeepSeek-V2-Lite-Chat
+    revision: 85864749cd611b4353ce1decdb286193298f64c7
+    group: newer
+    tensor_parallel: 1
+  ling-mini:
+    repo: inclusionAI/Ling-mini-2.0
+    revision: a810f6416bc4e1e29c9d7f271dd2fa7e56e71eab
+    group: newer
+    tensor_parallel: 1
+  gpt-oss-20b:
+    repo: openai/gpt-oss-20b
+    revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+    group: newer
+    tensor_parallel: 1
+    notes: the original run dequantized the MXFP4 experts to BF16 before replay.
+  olmoe:
+    repo: allenai/OLMoE-1B-7B-0125-Instruct
+    revision: b89a7c4bc24fb9e55ce2543c9458ce0ca5c4650e
+    group: newer
+    tensor_parallel: 1
+  kimi-linear:
+    repo: moonshotai/Kimi-Linear-48B-A3B-Instruct
+    revision: e1df551a447157d4658b573f9a695d57658590e9
+    group: newer
+    tensor_parallel: 2
+    notes: about 98 GB of BF16 weights, so it needs two 80 GB-class GPUs.
+  inkling-mini:
+    repo: thinkingmachines/Inkling-2-Mini
+    revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+    group: newer
+    tensor_parallel: 1
+    notes: >-
+      Needs a Transformers build that includes the Inkling-2 model code (the original
+      run used upstream commit 626e62ef889c9b77c4d1425e076b17ee098ae925) and BF16
+      weights dequantized from the native NVFP4/MXFP8 checkpoint. The looped layers
+      are recorded once per visit.

@@ -1,0 +1,51 @@
+{
+  "seed": 20261108,
+  "bootstrap": 2000,
+  "note": "CI resamples timing repetitions within fixed n only; does not cover hardware, kernel or model uncertainty",
+  "results": [
+    {
+      "width": 768,
+      "alpha_us": 45.37601031779657,
+      "beta_us_per_token": 0.10177614508009604,
+      "n_star": 445.8413146035984,
+      "alpha_ci": [
+        45.34417560613904,
+        45.407900055528984
+      ],
+      "beta_ci": [
+        0.10168930876650732,
+        0.1018669768567321
+      ],
+      "n_star_ci": [
+        445.22527938455215,
+        446.43622028764685
+      ],
+      "validation_mape": 0.08369504802145737,
+      "validation_max_relative_error": 0.19831315788171675,
+      "low_n_2_to_64_min_us": 41.919998824596405,
+      "low_n_2_to_64_max_us": 55.240124464035034
+    },
+    {
+      "width": 1408,
+      "alpha_us": 50.27576037787228,
+      "beta_us_per_token": 0.1766052684485769,
+      "n_star": 284.6787121331623,
+      "alpha_ci": [
+        50.24809584131393,
+        50.31477015098571
+      ],
+      "beta_ci": [
+        0.17653181731088452,
+        0.17667768156314714
+      ],
+      "n_star_ci": [
+        284.4436520279501,
+        284.98786944454923
+      ],
+      "validation_mape": 0.0631228512325678,
+      "validation_max_relative_error": 0.116780458160972,
+      "low_n_2_to_64_min_us": 53.860001266002655,
+      "low_n_2_to_64_max_us": 64.15999680757523
+    }
+  ]
+}

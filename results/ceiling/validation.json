@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "models": 5,
+  "forks": 14104,
+  "branches": 112832,
+  "extras_prompts": 5000,
+  "rho_rows": 8148,
+  "recall_rows": 32592,
+  "memory_rows": 776,
+  "information_rows": 3104,
+  "MI_endpoint_identity": true,
+  "jackknife_vs_plugin_order": true,
+  "n0_identity": true,
+  "budget_monotonicity": true,
+  "all_layers_and_horizons": true,
+  "unclipped_negative_rho_rows": 0,
+  "statistical_unit_tests": 6
+}

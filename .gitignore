@@ -1,0 +1,23 @@
+# Outputs
+figures/out/
+results_new/
+data/
+*.npz
+!results/**
+
+# Caches
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

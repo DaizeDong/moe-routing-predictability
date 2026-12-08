@@ -1,0 +1,68 @@
+{
+  "title": "How Predictable Is Expert Routing in MoE Models? Code and Results",
+  "upload_type": "software",
+  "description": "<p>Code, aggregated results and trained predictors for the paper <em>How Predictable Is Expert Routing in MoE Models?</em> The paper asks how much of a Mixture-of-Experts (MoE) model's future computation is already decided by its past. Across sixteen MoE models, about 90% of expert activation is predictable for the next token and about 18% after 64 steps. A trained predictor recovers about half of this predictability for the next step, and prediction saves 12% to 14% of modeled decode time when caching experts for a single user over a slow link.</p>",
+  "creators": [
+    {
+      "name": "Dong, Daize",
+      "affiliation": "AMD; Rutgers University"
+    },
+    {
+      "name": "Sun, Ximeng",
+      "affiliation": "AMD"
+    },
+    {
+      "name": "He, Shwai",
+      "affiliation": "University of Maryland"
+    },
+    {
+      "name": "Di, Huanwei",
+      "affiliation": "Rutgers University"
+    },
+    {
+      "name": "Li, Ang",
+      "affiliation": "University of Maryland"
+    },
+    {
+      "name": "Wang, Hongyi",
+      "affiliation": "Rutgers University"
+    },
+    {
+      "name": "Liu, Jiang",
+      "affiliation": "AMD"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "mixture of experts",
+    "MoE",
+    "expert routing",
+    "routing prediction",
+    "expert prefetching",
+    "expert offloading",
+    "expert caching",
+    "large language model inference"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://daizedong.github.io/posts/2026/12/moe-routing-predictability/",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-other",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/DaizeDong/moe-routing-predictors",
+      "relation": "isSupplementedBy",
+      "resource_type": "other",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset",
+      "scheme": "url"
+    }
+  ],
+  "publication_date": "2026-12-08"
+}
