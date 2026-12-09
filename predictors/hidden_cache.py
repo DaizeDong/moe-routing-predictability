@@ -20,7 +20,6 @@ Fold of a prompt = sha256(prompt id) mod 10:
   TRAIN hash < 2: stack only; 2..3: family selection; 4..9: family fit;
   the chosen families are refit on hash >= 2.
 """
-# from 代码/step_hidden_cache_v1.py
 import argparse
 import hashlib
 import json

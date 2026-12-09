@@ -20,9 +20,7 @@ recomputed from the stored raw router logits. Sigmoid routers (DeepSeek-V3
 style) need their score-correction bias as an [L, E] array (--bias) and their
 group-limited routing settings; softmax routers need neither.
 
-Extraction loop and driver from 结果/10-逐步预测上限/analyze.py (extract and analyze);
-the checksum, done-file and attention-extras assertions of that cluster run
-are replaced by the per-file checks in collect/integrity.py.
+Integrity checks on the capture files are done by collect/integrity.py.
 """
 import argparse
 import json
@@ -37,7 +35,6 @@ from moerp.router import native_topk
 BUDGET_COLUMNS = 4
 
 
-# from 结果/10-逐步预测上限/analyze.py (extract)
 def extract(captures, router, bias, n_group, topk_group, prompts=None):
     shards = sorted(p for p in Path(captures).iterdir() if p.is_dir() and (p / 'manifest.json').exists())
     if not shards:

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this code or these results, please cite them as below."
+message: "If you use this code or these results, please cite the report below."
 title: "How Predictable Is Expert Routing in MoE Models?"
 type: software
 authors:
@@ -25,12 +25,41 @@ authors:
     given-names: Jiang
     affiliation: AMD
 date-released: 2026-12-08
-year: 2026
 license: MIT
 repository-code: "https://github.com/DaizeDong/moe-routing-predictability"
 url: "https://daizedong.github.io/posts/2026/12/moe-routing-predictability/"
 keywords:
   - mixture of experts
+  - MoE
   - expert routing
   - routing prediction
+  - expert prefetching
+  - expert offloading
   - expert caching
+  - LLM inference
+  - sparse models
+  - interpretability
+# ARXIV/DOI: add `identifiers` and `doi` here once the arXiv ID and the Zenodo DOI exist.
+preferred-citation:
+  type: report
+  title: "How Predictable Is Expert Routing in MoE Models?"
+  authors:
+    - family-names: Dong
+      given-names: Daize
+    - family-names: Sun
+      given-names: Ximeng
+    - family-names: He
+      given-names: Shwai
+    - family-names: Di
+      given-names: Huanwei
+    - family-names: Li
+      given-names: Ang
+    - family-names: Wang
+      given-names: Hongyi
+    - family-names: Liu
+      given-names: Jiang
+  year: 2026
+  month: 12
+  url: "https://daizedong.github.io/posts/2026/12/moe-routing-predictability/"
+  institution:
+    name: "AMD, Rutgers University and University of Maryland"

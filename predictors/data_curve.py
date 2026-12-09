@@ -9,7 +9,6 @@ sequences in the largest cohort of this model) for the 'equal' checkpoint.
 Both are scored on the TEST forks and on all 600 TEST step sequences, using the
 archived TEST targets. Output: <out>/{native,equal}/{checkpoint.pt,fork,step}.
 """
-# from 代码/step_nl4_v1.py
 import argparse
 import hashlib
 import json

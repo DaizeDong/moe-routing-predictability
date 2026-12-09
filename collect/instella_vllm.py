@@ -1,4 +1,3 @@
-# from 代码/instella_vllm.py (unchanged apart from this line)
 """vLLM (0.10.1) implementation of Instella-MoE (DeepSeek-V3 MLA + gated attention + FarSkip residuals).
 
 Matches modeling_instella_moe.py (HF, trust_remote_code) with farskip on for all layers,

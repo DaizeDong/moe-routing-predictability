@@ -17,8 +17,6 @@ Stages (run in order, per model):
            <work>/<model>/fork/<id>.npz (scored by report_distill.py)
 No full hidden state is serialized. The blog's "Distilled 8-Wide Student" is mlp8.
 """
-# from 代码/step_distill_v1.py, with Student and history from
-# 代码/prefetch12_amort_student.py and 代码/prefetch12_amort_common.py
 import argparse
 from collections import Counter
 import gc
@@ -43,7 +41,6 @@ CANDIDATES = ('linear', 'mlp8', 'mlp16', 'tf32', 'last32', 'last64')
 
 def history(route, E):
     """Source step t includes only known generated routes through t, no prompt."""
-    # from 代码/prefetch12_amort_common.py
     truth = np.zeros((*route.shape[:2], E), np.float32)
     np.put_along_axis(truth, route.astype(int), 1., -1)
     values = [truth]
@@ -54,7 +51,6 @@ def history(route, E):
 
 class AmortStudent(nn.Module):
     """History-only per-expert linear or MLP soft-label student."""
-    # from 代码/prefetch12_amort_student.py
 
     def __init__(self, cfg, arch):
         super().__init__()

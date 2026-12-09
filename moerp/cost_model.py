@@ -16,7 +16,6 @@ notes on Infinity Fabric affinity.
 """
 import numpy as np
 
-# from 代码/step_cost_mi250_v1.py
 PROFILES = {
     'h200_host25': dict(hbm=4.8e12, flops=989.4e12, link=25e9,
                         scope='hypothetical H200, host-to-device 25 GB/s assumed effective'),
@@ -33,19 +32,16 @@ MI250X_HBM = 1.6e12
 MI250X_FLOPS = 191.5e12
 
 
-# from 代码/step_cost_mi250_v1.py
 def model_dims(model):
     """Hidden size, expert width, top-k and MoE layer count of the five chat models."""
     qwen = model.startswith('Qwen')
     return dict(hidden=2048, width=768 if qwen else 1408, k=8 if qwen else 6, layers=48 if qwen else 26)
 
 
-# from 代码/step_cost_mi250_v1.py
 def expert_bytes(hidden, width):
     return 3*hidden*width*2
 
 
-# from 代码/step_cost_mi250_v1.py
 def roofline(profile, hidden, width, k, layers):
     """Per-expert and per-step roofline times (seconds) for one profile."""
     p = PROFILES[profile]
@@ -57,7 +53,6 @@ def roofline(profile, hidden, width, k, layers):
                 layer_seconds=layer, step_seconds=layers*layer, t_load_seconds=S/p['link'])
 
 
-# from 代码/step_cost_mi250_v1.py
 def breakeven_precision(recall, k, t_load, window_seconds):
     """Prefetch precision p* above which prefetching within window W pays off.
 
@@ -67,7 +62,6 @@ def breakeven_precision(recall, k, t_load, window_seconds):
     return 1/(1 + window_seconds/(recall*k*t_load))
 
 
-# from 代码/prefetch12_final_replay.py (base) and 代码/prefetch12v4_run.py
 def step_compute_ms(asize, active, hidden, width, layers, k):
     """Roofline compute time per batched decode step (ms) on one MI250X GCD.
 
@@ -80,7 +74,6 @@ def step_compute_ms(asize, active, hidden, width, layers, k):
             + 6*hidden*width/MI250X_FLOPS*np.asarray(active)*layers*k)*1000
 
 
-# from 代码/prefetch12_final_replay.py (evaluate)
 def load_ms(expert_bytes_, profile):
     """Time to copy one expert over the profile's link, in ms."""
     return expert_bytes_/PROFILES[profile]['link']*1000

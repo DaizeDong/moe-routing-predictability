@@ -105,7 +105,8 @@ These license decisions are conservative and grant no rights beyond those of the
   title  = {How Predictable Is Expert Routing in {MoE} Models?},
   author = {Dong, Daize and Sun, Ximeng and He, Shwai and Di, Huanwei and Li, Ang and Wang, Hongyi and Liu, Jiang},
   year   = {2026},
-  note   = {AMD. Blog post},
-  url    = {https://github.com/DaizeDong/moe-routing-predictability}
+  month  = dec,
+  note   = {Technical report},
+  url    = {https://daizedong.github.io/posts/2026/12/moe-routing-predictability/}
 }
 ```

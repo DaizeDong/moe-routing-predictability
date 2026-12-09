@@ -22,7 +22,6 @@ BRANCHES = 8
 MAX_BRANCH_TOKENS = 64
 
 
-# from 代码/fork_integrity.py atomic_json
 def atomic_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -31,7 +30,6 @@ def atomic_json(path, value):
     os.replace(temp, path)
 
 
-# from 代码/fork_integrity.py check_capture
 def check_capture(path, entry, layers, experts, k, expected=None):
     """Raise on missing, truncated, non-finite, malformed or wrong-token arrays.
 
@@ -95,7 +93,6 @@ def check_capture(path, entry, layers, experts, k, expected=None):
     return row
 
 
-# from 代码/fork_integrity.py audit_model (recovery and export plumbing removed)
 def audit_model(model_dir, selected):
     model_dir = Path(model_dir)
     records, errors, duplicate, shards = {}, [], [], []

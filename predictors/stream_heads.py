@@ -20,7 +20,6 @@ and on the 120 frozen TEST step sequences (step/<id>_s<k>.npz), and timed.
 The N=2/4/16 frozen heads of the blog are full/checkpoint.pt (MLP or TF1,
 chosen per model and N by held-out validation Brier, see distill.py).
 """
-# from 代码/step_nonlinear_v1.py
 import argparse
 import hashlib
 import json

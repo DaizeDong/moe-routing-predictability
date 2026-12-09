@@ -41,7 +41,6 @@ def stratified(eligible, target, rng):
 
 
 def base(root):
-    # from 代码/step_prepare_v1.py
     split = json.loads((root/'clean/split.json').read_text())['assignments']
     rng = np.random.default_rng(20261105)  # one stream shared across models, in MODELS order
     for model in MODELS:
@@ -56,7 +55,6 @@ def base(root):
 
 
 def extend(root, count):
-    # from 代码/step_feat2_prepare.py
     assignments = json.loads((root/'clean/split.json').read_text())['assignments']
     for mi, model in enumerate(MODELS):
         old = [json.loads(s) for s in (root/'step/inputs'/f'{model}.jsonl').read_text().splitlines()]

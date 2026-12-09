@@ -17,7 +17,6 @@ stack heads. Stages:
 'stack_all' is the linear row used in the cross-model comparison for the five
 chat models. Outputs go to <root>/step/fork11/<model>/.
 """
-# from 代码/step_fork_unified_v1.py
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import hashlib

@@ -32,7 +32,6 @@ TOKENIZER = 'Qwen/Qwen3-30B-A3B-Base'
 FLORES_URL = 'https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz'
 
 
-# from 代码/build_inputs.py main
 def build_pool(out, tokenizer=TOKENIZER):
     from datasets import load_dataset
     from transformers import AutoTokenizer
@@ -213,7 +212,6 @@ def build_pool(out, tokenizer=TOKENIZER):
     print(json.dumps(summary, ensure_ascii=False), flush=True)
 
 
-# from 代码/fork_select.py
 def select(inputs, allowed, output, count=1000, seed=20261105):
     """Proportional (domain, lang) stratified sample of `count` IDs from `allowed`."""
     groups = collections.defaultdict(list)

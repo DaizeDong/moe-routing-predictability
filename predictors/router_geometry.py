@@ -8,7 +8,6 @@ Writes <root>/step/hidden/<model>/geometry.npz with
   bias [L, E]     e_score_correction_bias (zeros for softmax routers)
 and geometry.json (E, k, layers, norm eps, group-limited routing settings).
 """
-# from 代码/step_hidden_geometry_v1.py
 import argparse
 import json
 from pathlib import Path

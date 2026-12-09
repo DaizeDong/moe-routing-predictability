@@ -22,7 +22,6 @@ M_VALUES = (1, 2, 4, 8, 16, 32)
 RANKS = 8
 
 
-# from 结果/05-模拟组合/sim_topm.py (prepare, placement part)
 def lpt_placement(avg, ranks=RANKS):
     """Equal-capacity longest-processing-time placement per layer.
 
@@ -45,14 +44,12 @@ def lpt_placement(avg, ranks=RANKS):
     return placement
 
 
-# from 结果/05-模拟组合/sim_topm.py (run) and 结果/05-模拟组合/sim_scaling_union.py (run)
 def antithetic_draws(L, E, seed=SEED+991):
     """Sixteen antithetic standard-normal draws [16, L, E] for the 'mc' objective."""
     draws = np.random.default_rng(seed).standard_normal((8, L, E))
     return np.concatenate([draws, -draws], axis=0)
 
 
-# from 结果/05-模拟组合/sim_topm.py (run)
 def random_pair(rng, n, B, samples=4):
     """Two independent size-B batches (each without replacement) and the
     generation sample used for every request in this repetition."""
@@ -61,7 +58,6 @@ def random_pair(rng, n, B, samples=4):
     return groups, sample
 
 
-# from 结果/05-模拟组合/sim_topm.py
 def objective(mean, var, m, kind, draws):
     """Predicted top-m resource load relative to the mean, averaged over layers.
 
@@ -80,7 +76,6 @@ def objective(mean, var, m, kind, draws):
     return np.divide(top, scale, out=np.zeros_like(top), where=scale > 0).mean()
 
 
-# from 结果/05-模拟组合/sim_topm.py
 def solve(ids, mean, var, pair, m, kind, draws, B, rng):
     """Split the 2B drawn requests into two batches of B by predicted top-m load.
 
@@ -147,13 +142,11 @@ def solve(ids, mean, var, pair, m, kind, draws, B, rng):
     return groups
 
 
-# from 代码/sim_batching_v2.py
 def max_cost(mean, var, z):
     """Predicted max resource load mean + z*std, averaged over layers."""
     return np.max(mean + z*np.sqrt(np.maximum(var, 0)), axis=-1).mean()
 
 
-# from 代码/sim_batching_v2.py
 def partition(ids, mean, var, pair, z, B, rng):
     """Greedy plus pairwise-swap batch solver on the predicted max load.
 
@@ -205,7 +198,6 @@ def partition(ids, mean, var, pair, z, B, rng):
     return groups
 
 
-# from 代码/sim_batching_v2.py
 def measures(groups, actual):
     """Resource-load variance, mean max/mean ratio and all max/mean ratios."""
     x = actual[groups].sum(1)
@@ -215,7 +207,6 @@ def measures(groups, actual):
     return v.mean(), ratio.mean(), ratio.ravel()
 
 
-# from 结果/05-模拟组合/sim_topm.py
 def metrics(g, actual, avg, placement, m_values=M_VALUES):
     """Load metrics of a two-batch assignment g [2, B].
 
@@ -244,7 +235,6 @@ def metrics(g, actual, avg, placement, m_values=M_VALUES):
     return rawvar, resvar, cross, means, rankmax
 
 
-# from 结果/05-模拟组合/sim_scaling_union.py
 def rank_masks(placement, E):
     """Per layer and rank, a uint64 bitmask of the experts placed on that rank."""
     L = placement.shape[0]
@@ -256,7 +246,6 @@ def rank_masks(placement, E):
     return out
 
 
-# from 结果/05-模拟组合/sim_scaling_union.py (metrics)
 def scaling_metrics(g, actual, avg, placement, m, truth=None, ranks=None):
     """Metrics used for the B sweep.
 
@@ -287,7 +276,6 @@ def scaling_metrics(g, actual, avg, placement, m, truth=None, ranks=None):
     return out
 
 
-# from 结果/05-模拟组合/sim_topm.py (summarize)
 def variance_summary(samples, base, prefill, B, sysvar, rng):
     """Variance reductions vs random with a replicate-level bootstrap.
 
@@ -320,7 +308,6 @@ def variance_summary(samples, base, prefill, B, sysvar, rng):
     return row, ix
 
 
-# from 结果/05-模拟组合/sim_topm.py (stat)
 def reduction_stat(a, b, prefill, ix):
     """Mean and p99 reduction of a per-replicate metric vs random, with CIs.
 
@@ -349,7 +336,6 @@ def reduction_stat(a, b, prefill, ix):
     return out
 
 
-# from 结果/05-模拟组合/sim_scaling_union.py (summary)
 def replicate_summary(samples, method, keys, rng):
     """Per-metric mean, random mean, reduction and replicate-bootstrap CI.
 
@@ -372,7 +358,6 @@ def replicate_summary(samples, method, keys, rng):
     return row
 
 
-# from 结果/05-模拟组合/sim_scaling_union.py (fit_slopes)
 def fit_slopes(samples, reps, batches=BATCHES, methods=('prefill', 'oracle_mean', 'oracle_actual'),
                metrics_=('topm_random_excess', 'rankmax_random_excess', 'topm_gain', 'rankmax_gain', 'resvar_fraction'),
                seed=SEED+77):

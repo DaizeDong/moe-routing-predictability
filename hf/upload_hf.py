@@ -3,15 +3,15 @@
 
 The export folder holds one subfolder per head (<model>/<head>-N<N>/ with
 config.json and model.safetensors, written by moerp.predict.save_pretrained).
-release/hf/MODEL_CARD.md is copied in as README.md unless the folder has one.
+hf/MODEL_CARD.md is copied in as README.md unless the folder has one.
 
 By default this is a dry run: it lists the heads and files and uploads nothing.
 An upload needs --yes. The repo is created private; --public makes a new repo
 public and is ignored for a repo that already exists (change visibility on the Hub).
 
-    python release/hf/upload_hf.py export/                       # dry run
-    python release/hf/upload_hf.py export/ --yes                 # private upload
-    python release/hf/upload_hf.py export/ --repo DaizeDong/moe-routing-predictors --yes
+    python hf/upload_hf.py export/                       # dry run
+    python hf/upload_hf.py export/ --yes                 # private upload
+    python hf/upload_hf.py export/ --repo DaizeDong/moe-routing-predictors --yes
 
 Authentication uses the usual huggingface_hub login (huggingface-cli login or HF_TOKEN).
 """

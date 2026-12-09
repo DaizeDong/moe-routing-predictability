@@ -7,6 +7,8 @@ Modules:
   cache        per-layer expert-cache replay (LRU, LFU, Belady, forecast, time guard)
   cost_model   MI250X roofline and link profiles
   composition  batch composition, busiest-rank excess and the B^-1/2 slope fit
+  predict      loader and inference API for the trained predictors (needs torch)
+  summary      Table 2 and the medians (python -m moerp.summary)
 
 The cache module needs numba; import it explicitly (moerp.cache) so the other
 modules work without it.

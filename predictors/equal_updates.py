@@ -8,7 +8,6 @@ predictor, optimizer and RNG are serialized; frozen-teacher activations are
 rebuilt in RAM on every restart. Writes <out>/equal_steps/{checkpoint.pt,fork,step}.
 Reported by report_updates.py as the 'small_equal' group.
 """
-# from 代码/step_nl3_v1.py
 import argparse
 import json
 import shutil

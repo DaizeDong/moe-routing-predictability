@@ -25,7 +25,6 @@ FORK_METRICS = ('B', 'W', 'D', 'rho_matched', 'r2', 'kappa', 'r2_over_rho_refere
                 'brier', 'recall_1k', 'recall_2k', 'recall_4k', 'recall_8k')
 
 
-# from 代码/step_scorer_v1.py
 def score(p, target):
     """Per-position [Brier, recall@k, precision@k] (recall equals precision here).
 
@@ -44,7 +43,6 @@ def score(p, target):
     return np.column_stack((brier, recall, recall))
 
 
-# from 代码/step_scorer_v1.py
 def cluster_sums(values, prompt_index, count):
     """Per-prompt sums of per-position values plus the position count (last column)."""
     out = np.zeros((count, values.shape[1]+1), dtype=np.float64)
@@ -53,7 +51,6 @@ def cluster_sums(values, prompt_index, count):
     return out
 
 
-# from 代码/step_scorer_v1.py
 def paired_ci(candidate, baseline, seed=20261105, draws=1000):
     """Paired prompt-cluster bootstrap 95% CI of the per-position mean difference.
 
@@ -72,13 +69,11 @@ def paired_ci(candidate, baseline, seed=20261105, draws=1000):
     return np.quantile(values, [.025, .975], axis=0)
 
 
-# from 代码/step_nl3_report_v1.py
 def shared_prompt_draws(prompt_pool, draws=2000, seed=20261107):
     """Outer prompt draws shared by every model and candidate (preserves pairing)."""
     return np.random.default_rng(seed).integers(len(prompt_pool), size=(draws, len(prompt_pool)))
 
 
-# from 代码/step_nl3_report_v1.py
 def nested_weights(pid, prompts, prompt_draws, seed):
     """Prompt -> fork (or sequence) nested bootstrap weights [draws+1, items].
 
@@ -101,7 +96,6 @@ def nested_weights(pid, prompts, prompt_draws, seed):
     return out
 
 
-# from 代码/step_sig1_exact_v1.py
 def cluster_weights(names, pool, draws, seed=20261107):
     """Flat prompt-cluster bootstrap weights [draws+1, items]; pool must be sorted."""
     pid = np.searchsorted(pool, names)
@@ -113,7 +107,6 @@ def cluster_weights(names, pool, draws, seed=20261107):
     return counts[:, pid]
 
 
-# from 代码/step_nl3_report_v1.py
 def components(q, within, weights):
     """Unclipped trace ANOVA, including the sample-variance ddof=1 correction.
 
@@ -128,7 +121,6 @@ def components(q, within, weights):
     return var - W/8, W
 
 
-# from 代码/step_nl3_report_v1.py (fork_statistics)
 def fork_statistics(q, within, targets, pred, weights, E, k, reference):
     """Fork-level metrics per draw for each predictor in pred.
 
@@ -159,7 +151,6 @@ def fork_statistics(q, within, targets, pred, weights, E, k, reference):
     return results
 
 
-# from 代码/step_sig1_exact_v1.py (stats)
 def fork_kappa(q, w, scores, weights, reference, components_bw=None):
     """Captured share from per-state scorer outputs.
 
@@ -182,7 +173,6 @@ def fork_kappa(q, w, scores, weights, reference, components_bw=None):
     return np.column_stack([B, W, D, B/(B+W), r2, 1-D/B, r2/reference, S[:, 1:]])
 
 
-# from 代码/step_nl3_report_v1.py
 def describe(values, names):
     """Point estimate (row 0) and percentile 95% CI (rows 1..) per metric column."""
     out = {}
@@ -195,7 +185,6 @@ def describe(values, names):
     return out
 
 
-# from 代码/step_nl3_report_v1.py (step_statistics, scoring core without file I/O)
 def step_statistics(sequences, weights, E, k, L):
     """Pooled step-level Brier and recall@{1,2,4,8}k per draw.
 

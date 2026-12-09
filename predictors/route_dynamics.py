@@ -8,7 +8,6 @@ Also saves a spectrally capped copy (radius 0.999), a block-diagonal per-layer
 control, the top-64 principal directions, and A**N for every horizon.
 Writes dynamics.npz, powers_{joint,stable,block}.npy, dyn_*.npy, global_pc.npy, dynamics.json.
 """
-# from 代码/step_hidden_dynamics_v1.py
 import argparse
 import json
 import time

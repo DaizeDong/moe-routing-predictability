@@ -6,8 +6,8 @@ whether each repository exists. --yes creates the collection as private, or reus
 existing one with the same title, and adds the items that are missing. Make it public on the
 Hub (or with --public at creation) only after the post is cleared for publication.
 
-    python release/hf/hf_collection.py                  # dry run
-    python release/hf/hf_collection.py --yes            # create or update, private
+    python hf/hf_collection.py                  # dry run
+    python hf/hf_collection.py --yes            # create or update, private
 
 Authentication uses the usual huggingface_hub login (hf auth login or HF_TOKEN).
 """

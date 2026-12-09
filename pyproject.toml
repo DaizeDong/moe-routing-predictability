@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "moerp"
 version = "0.1.0"
-description = "Estimators and simulators for 'How Predictable Is Expert Routing in MoE Models?'"
+description = "Measure how predictable expert routing is in MoE models: ceiling, routing memory, captured share, expert-cache replay."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
@@ -18,21 +18,40 @@ authors = [
     { name = "Jiang Liu" },
 ]
 requires-python = ">=3.10"
+keywords = [
+    "mixture of experts", "MoE", "expert routing", "routing prediction", "expert prefetching",
+    "expert offloading", "expert caching", "LLM inference", "sparse models", "interpretability",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "numpy>=2.0",
     "scipy>=1.10",
     "pandas>=2.0",
     "matplotlib>=3.7",
     "numba>=0.59",
+    "pyarrow>=14",
 ]
 
 [project.optional-dependencies]
-gpu = ["torch", "transformers", "vllm>=0.10.1", "pyarrow>=14", "datasets>=2.19"]
+# Fork collection, feature capture and predictor training. Newer models need a recent transformers; see collect/models.yaml.
+gpu = ["torch", "transformers", "safetensors>=0.4", "vllm>=0.10.1", "datasets>=2.19", "pyyaml>=6"]
+# Loading the trained predictors from the Hugging Face Hub.
 predict = ["torch", "safetensors>=0.4", "huggingface_hub>=0.20"]
 
 [project.urls]
+"Paper (blog)" = "https://daizedong.github.io/posts/2026/12/moe-routing-predictability/"
+PDF = "https://daizedong.github.io/posts/2026/12/moe-routing-predictability/moe-routing-predictability.pdf"
+"Predictors (HF)" = "https://huggingface.co/DaizeDong/moe-routing-predictors"
+"Prompts (HF dataset)" = "https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts"
 Repository = "https://github.com/DaizeDong/moe-routing-predictability"
-Homepage = "https://daizedong.github.io/posts/2026/12/moe-routing-predictability/"
 
 [tool.setuptools]
 packages = ["moerp"]

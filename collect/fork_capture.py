@@ -49,7 +49,7 @@ from models import resolve
 
 # DeepSeek-V2's gate computes its logits in float32; Qwen3 and OLMoE use the weight dtype.
 FP32_SOFTMAX = {'deepseek_v2'}
-# Sigmoid routers whose native group mask fills with -inf instead of 0 (from 代码/e14_hooks.py).
+# Sigmoid routers whose native group mask fills with -inf instead of 0.
 MASK_NEG_INF = {'bailing_moe', 'bailing_moe_v2', 'kimi_linear', 'glm4_moe'}
 
 
@@ -61,7 +61,6 @@ def config_value(config, *names, default=None):
     return default
 
 
-# from 代码/capture.py find_moe_layers, extended with the router locations of 代码/e14_hooks.py
 def find_moe_layers(model):
     """Return [(layer index, block, moe module, router module)] for every MoE layer."""
     experts = config_value(model.config, 'num_experts', 'n_routed_experts', 'num_local_experts')
@@ -102,7 +101,6 @@ def integer_ids(values, k):
     return None
 
 
-# from 代码/fork_capture.py Recorder, generalized to the router kinds of 代码/e14_hooks.py
 class Recorder:
     def __init__(self, model):
         config = model.config
@@ -258,7 +256,6 @@ class Recorder:
             delattr(module, name)
 
 
-# from 代码/fork_capture.py main
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--model', required=True, help='models.yaml key, Hugging Face repo id, or local directory')

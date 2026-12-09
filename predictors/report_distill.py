@@ -9,7 +9,6 @@ Outputs fork_scores.csv (macro rows are the equal mean over models) and
 best_predictor.json: per N and model, the frozen teacher head (kind, checkpoint
 relative to --root, sha256) that defines the blog's "best head".
 """
-# from 代码/step_distill_report_v1.py (accuracy table and registry; GPU latency and Pareto parts left out)
 import argparse
 import json
 from pathlib import Path

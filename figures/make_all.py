@@ -1,23 +1,26 @@
 """Redraw the main figures of "How Predictable Is Expert Routing in MoE Models?" from results/.
 
-Figures (written as SVG and PDF):
-  fig_fork      forking a decoding state into eight sampled branches (no data)
-  fig_ceiling   ceiling rho(N) against steps ahead for each of the sixteen MoE models
-  fig_overview  ceiling at N = 1 and 64, routing memory tau and linear captured share for every model
-  fig_captured  routing variance split by the best predictor at N = 1, 2, 4 and 16
-  fig_ladder    (a) information ladder at N = 16, (b) deployable predictor against continuation averaging
-  fig_ablation  change in captured share from data, architecture and signal changes at N = 1 and 16
-  fig_models    (a) captured share of the best predictor per checkpoint, (b) cache savings per checkpoint
-  fig_cache     modeled decode time per step under LRU, LFU and prediction-driven eviction
+Every figure of the paper, named by its number (written as SVG and PDF, plus PNG with --png):
+  fig01_hero          (a) forking schematic, (b) median ceiling and return lift against steps ahead
+  fig02_fork          forking a decoding state into eight sampled branches (no data)
+  fig03_ceiling       ceiling rho(N) against steps ahead for each of the sixteen MoE models
+  fig04_overview      ceiling at N = 1 and 64, routing memory tau and linear captured share per model
+  fig05_experts       (a) return lift, (b) branch agreement, (c) experts used in a 64-token window
+  fig06_captured      routing variance split by the best predictor at N = 1, 2, 4 and 16
+  fig07_models_kappa  captured share of the best predictor per checkpoint
+  fig08_ablation      change in captured share from data, architecture and signal changes
+  fig09_signals       captured share lost at N = 1 when one signal family is dropped
+  fig10_ladder        (a) information ladder at N = 16, (b) continuation averaging
+  fig11_stages        (a) captured share per training stage, (b) predictor transfer across stages
+  fig12_models_cache  modeled decode time saved per checkpoint
+  fig13_cache         modeled decode time per step under LRU, LFU and prediction-driven eviction
 
-Models are ordered by lab as in Table 1 of the paper and colored by lab. The figures of the
-paper add a teaser, expert recurrence, signal-family and training-stage panels that are drawn
-from the research tables and are not redrawn here.
+Models are ordered by lab as in Table 1 of the paper and colored by lab.
 
 Usage (from the repository root):
-  python figures/make_all.py [--results results] [--out figures/out] [--png PREVIEW_DIR]
+  python figures/make_all.py [--only fig03_ceiling ...] [--png [DIR]] [--results results] [--out figures/out]
 
-Runs on CPU in a few seconds.
+--png alone writes PNG previews next to the SVG and PDF files. Runs on CPU in about ten seconds.
 """
 import argparse
 import re
@@ -31,7 +34,6 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 # ---------------------------------------------------------------- style
-# from 论文/figures/style.py
 FULL_W = 6.8
 HALF_W = 3.3
 CORAL = "#E4572E"         # deployable predictors
@@ -48,19 +50,36 @@ LAB_COLOR = {
     "Z.ai": "#D97706", "Xiaomi": "#FF6900",
 }
 LINE = {0: "-", 1: "--", 2: ":"}
+HATCH = {0: "", 1: "////", 2: "...."}
+INK = "#1F2430"
+MUTED = "#6B7280"
+GRID = "#E5E7EB"
 
 
 def lab_styles(summary):
-    """{official model name: (color, line style)} in Table 1 order, from all_models_summary.csv."""
+    """{official model name: (color, line style, hatch)} in Table 1 order, from all_models_summary.csv."""
     out, seen = {}, {}
     for r in summary.itertuples():
-        v = seen.get(r.lab, 0)
+        v = min(seen.get(r.lab, 0), 2)
         seen[r.lab] = v + 1
-        out[r.model] = (LAB_COLOR[r.lab], LINE[min(v, 2)])
+        out[r.model] = (LAB_COLOR[r.lab], LINE[v], HATCH[v])
     return out
 
 
-# from 论文/figures/style.py
+def wrap2(name):
+    """Break a model name at the hyphen nearest its middle."""
+    cuts = [i for i, ch in enumerate(name) if ch == "-"]
+    if not cuts:
+        return name
+    i = min(cuts, key=lambda c: abs(c - len(name) / 2))
+    return name[:i + 1] + "\n" + name[i + 1:]
+
+
+def ygrid(ax):
+    ax.grid(axis="y", color=GRID, lw=0.6, zorder=0)
+    ax.set_axisbelow(True)
+
+
 def apply_style():
     plt.rcParams.update({
         "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
@@ -76,19 +95,16 @@ def apply_style():
     })
 
 
-# from 论文/figures/style.py
 def panel_label(ax, letter, dx=-0.02, dy=1.04):
     ax.text(dx, dy, f"({letter})", transform=ax.transAxes, fontsize=9,
             fontweight="bold", ha="right", va="bottom")
 
 
 # ---------------------------------------------------------------- Title Case pass
-# from blog/figures/make_blog_figs.py (used for fig_captured, whose source script is lower case)
 SMALL = {"a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet",
          "of", "in", "on", "at", "to", "by", "up", "via", "with", "from", "into", "as", "per", "vs"}
 
 
-# from blog/figures/make_blog_figs.py
 def _cap_word(w, first, last):
     core = re.sub(r"^[^A-Za-z]+|[^A-Za-z0-9@]+$", "", w)
     if not core or len(core) == 1 or re.search(r"\d", core) or core[1:] != core[1:].lower():
@@ -100,7 +116,6 @@ def _cap_word(w, first, last):
     return w.replace(core, core[0].upper() + core[1:], 1)
 
 
-# from blog/figures/make_blog_figs.py
 def title_case(s):
     if not s or not re.search(r"[A-Za-z]{2}", s):
         return s
@@ -113,7 +128,6 @@ def title_case(s):
     return "".join(out)
 
 
-# from blog/figures/make_blog_figs.py
 def title_case_figure(fig):
     def fix(t):
         t.set_text(title_case(t.get_text()))
@@ -163,7 +177,7 @@ class Saver:
         for ext in ("svg", "pdf"):
             fig.savefig(self.out / f"{name}.{ext}", bbox_inches="tight", transparent=True)
         if self.png:
-            fig.savefig(self.png / f"{name}.png", bbox_inches="tight", transparent=True, dpi=110)
+            fig.savefig(self.png / f"{name}.png", bbox_inches="tight", facecolor="white", dpi=200)
         plt.close(fig)
         print("wrote", name)
 
@@ -179,7 +193,6 @@ def memory_all(res):
 
 
 # ---------------------------------------------------------------- figures
-# from blog/figures/make_fork.py
 def fig_fork(res, save):
     rng = np.random.default_rng(3)
     fig, ax = plt.subplots(figsize=(FULL_W, 2.6))
@@ -205,7 +218,7 @@ def fig_fork(res, save):
     ax.set_xlim(-0.5, T + 4.5)
     ax.set_ylim(-2.5, 2.4)
     ax.axis("off")
-    save(fig, "fig_fork")
+    save(fig, "fig02_fork")
 
 
 def fig_ceiling(res, save):
@@ -219,7 +232,7 @@ def fig_ceiling(res, save):
         d = rho[rho.model == name].set_index("N")
         if d.empty:
             continue
-        c, ls = sty[name]
+        c, ls, _ = sty[name]
         ax.plot(Ns, d.loc[Ns, "rho"], color=c, ls=ls, marker="o", ms=2.4, lw=1.2,
                 label=f"{name} (τ = {tau[name]:.1f})")
     ax.set_xscale("log", base=2)
@@ -231,10 +244,9 @@ def fig_ceiling(res, save):
     ax.set_ylabel("Ceiling ρ(N)")
     ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=6.3,
               title="Model (Routing Memory τ, Steps)", title_fontsize=6.8)
-    save(fig, "fig_ceiling")
+    save(fig, "fig03_ceiling")
 
 
-# from 论文/figures/make_captured.py (Title Case pass from blog/figures/make_blog_figs.py)
 def fig_captured(res, save):
     rho = rho_all(res)
     Ns = [1, 2, 4, 16]
@@ -271,12 +283,11 @@ def fig_captured(res, save):
     ax.set_ylabel("Share of Routing Variance")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=1, fontsize=7.5)
     title_case_figure(fig)
-    save(fig, "fig_captured")
+    save(fig, "fig06_captured")
     print("  rho_mean", {n: round(rho_mean[n], 4) for n in Ns})
     print("  kappa*rho_mean", [round(kappa[n][0] * rho_mean[n], 4) for n in Ns])
 
 
-# from blog/figures/make_blog_custom.py
 def fig_ladder(res, save):
     d = pd.read_csv(res / "ladder" / "ladder_scores.csv")
     d = d[(d.model == "macro5") & (d.scope == "gt4") & (d.N == 16)].set_index("stage").recall_k * 100
@@ -312,10 +323,9 @@ def fig_ladder(res, save):
     bx.legend(fontsize=6.8, loc="upper right")
     panel_label(bx, "b", dx=0.0, dy=1.06)
     fig.tight_layout(w_pad=2)
-    save(fig, "fig_ladder")
+    save(fig, "fig10_ladder")
 
 
-# from blog/figures/make_blog_custom.py
 def fig_cache(res, save):
     c = pd.read_csv(res / "cache" / "net_speedup.csv")
     c = c[(c.model == "macro5") & (c.condition == "clean") & (c.cache_over_k == 4) & (c["head"] == "N1")]
@@ -341,10 +351,9 @@ def fig_cache(res, save):
         panel_label(ax, L, dx=0.0, dy=1.06)
     axs[0].legend(fontsize=7, loc="upper right", title="Eviction Policy", title_fontsize=7)
     fig.tight_layout(w_pad=2)
-    save(fig, "fig_cache")
+    save(fig, "fig13_cache")
 
 
-# from blog/figures/make_blog_custom.py
 def fig_ablation(res, save):
     P = res / "predictors"
 
@@ -404,58 +413,352 @@ def fig_ablation(res, save):
     axs[1].plot([], [], "o", mfc="white", mec="black", label="Point Estimate Only")
     fig.legend(*axs[1].get_legend_handles_labels(), fontsize=7, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.06))
     fig.tight_layout(w_pad=1.5)
-    save(fig, "fig_ablation")
+    save(fig, "fig08_ablation")
 
 
-# from blog/figures/make_model_compare.py
-def fig_models(res, save):
-    sty = lab_styles(summary_all(res))
-    models = [(key, name, sty[name][0], sty[name][1]) for key, name in MODELS]
+def best_rows(res):
+    """Best predictor per checkpoint and lead: trained heads at N = 1, 2, 4 and the linear predictor at N = 16."""
     s = pd.read_csv(res / "predictors" / "head_scores.csv")
     s = s[s.predictor == "head"]
+    lin = pd.read_csv(res / "predictors" / "linear_stack_scores.csv").set_index(["model", "N"])
+    out = {}
+    for key, _ in MODELS:
+        r = s[s.model == key].set_index("N")
+        vals = [(r.loc[n, K], r.loc[n, K + "_lo95"], r.loc[n, K + "_hi95"]) for n in (1, 2, 4)]
+        q = lin.loc[(key, 16)]
+        out[key] = vals + [(q.capture, q.capture_low, q.capture_high)]
+    return out
+
+
+def fig_models_kappa(res, save):
+    sty = lab_styles(summary_all(res))
+    best = best_rows(res)
+    Ns = [1, 2, 4, 16]
+    alphas = [1.0, 0.72, 0.5, 0.32]
+    fig, ax = plt.subplots(figsize=(FULL_W, 3.0))
+    w = 0.8 / len(Ns)
+    for i, (key, name) in enumerate(MODELS):
+        c, _, h = sty[name]
+        for j, (v, lo, hi) in enumerate(best[key]):
+            xx = i + (j - (len(Ns) - 1) / 2) * w
+            ax.bar(xx, v, w * 0.92, color=c, alpha=alphas[j], hatch=h, edgecolor="white", lw=0.5, zorder=2)
+            ax.errorbar(xx, v, yerr=[[v - lo], [hi - v]], color=INK, capsize=1.5, lw=0.6, zorder=3)
+            ax.text(xx, hi + 0.012, f"{v:.2f}", ha="center", va="bottom", fontsize=6.3, color=INK)
+    ax.set_ylim(0, 0.75)
+    ax.set_yticks([0, 0.3, 0.6])
+    ax.set_ylabel("Captured Share κ")
+    ax.set_xticks(range(len(MODELS)))
+    ax.set_xticklabels([wrap2(name) for _, name in MODELS], fontsize=7.5, linespacing=1.1)
+    ax.tick_params(axis="x", length=0)
+    from matplotlib.patches import Patch
+    ax.legend([Patch(color=INK, alpha=a) for a in alphas], [f"N = {n}" for n in Ns], loc="lower right",
+              bbox_to_anchor=(1.0, 1.0), ncol=4, fontsize=7.5, handlelength=1.0)
+    ygrid(ax)
+    fig.tight_layout()
+    save(fig, "fig07_models_kappa")
+
+
+def fig_models_cache(res, save):
+    sty = lab_styles(summary_all(res))
     d = pd.read_csv(res / "cache" / "net_speedup.csv")
     d = d[(d.condition == "clean") & (d.cache_over_k == 4) & (d.batch == 1) & (d.profile == "mi250x_host25")]
-
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(FULL_W, 2.9), gridspec_kw={"width_ratios": [1, 1.15]})
-    Ns = [1, 2, 4, 16]
-    # The best predictor is the best of the four at each lead: the trained heads at N = 1, 2 and 4,
-    # and the linear predictor (linear_stack_scores.csv, stack_all) at N = 16.
-    lin = pd.read_csv(res / "predictors" / "linear_stack_scores.csv").set_index(["model", "N"])
-    for m, lab, c, ls in models:
-        r = s[s.model == m].set_index("N").loc[Ns[:-1]]
-        q = lin.loc[(m, 16)]
-        v = list(r.kappa_over_rho_matched) + [q.capture]
-        lo = list(r.kappa_over_rho_matched_lo95) + [q.capture_low]
-        hi = list(r.kappa_over_rho_matched_hi95) + [q.capture_high]
-        ax.plot(range(len(Ns)), v, color=c, ls=ls, marker="o", ms=3, label=lab)
-        ax.fill_between(range(len(Ns)), lo, hi, color=c, alpha=0.15, lw=0)
-    ax.set_xticks(range(len(Ns)))
-    ax.set_xticklabels([f"N = {n}" for n in Ns])
-    ax.set_ylabel("Captured Share κ")
-    ax.set_ylim(0, 0.7)
-    ax.set_title("Best Predictor per Checkpoint", fontsize=8.5)
-    ax.legend(fontsize=6.5, loc="upper right")
-    panel_label(ax, "a", dx=0.0, dy=1.08)
-
-    w = 0.4
-    x = np.arange(len(models))
-    for j, (h, col, nm) in enumerate([("N1", CORAL, "Next-Step Predictor"), ("H16", VIOLET, "16-Step Predictor")]):
-        for i, (m, lab, _, _) in enumerate(models):
-            r = d[(d.model == m) & (d["head"] == h)].iloc[0]
+    fig, ax = plt.subplots(figsize=(FULL_W, 3.0))
+    w = 0.36
+    for i, (key, name) in enumerate(MODELS):
+        c, _, h = sty[name]
+        for j, (hd, a) in enumerate([("N1", 1.0), ("H16", 0.5)]):
+            r = d[(d.model == key) & (d["head"] == hd)].iloc[0]
             v, lo, hi = r.saved_vs_best_pct, r.saved_vs_best_pct_lo, r.saved_vs_best_pct_hi
             xx = i + (j - 0.5) * w
-            bx.bar(xx, v, w, color=col, label=nm if i == 0 else None)
-            bx.errorbar(xx, v, yerr=[[v - lo], [hi - v]], color="black", capsize=2, lw=0.8)
-            bx.text(xx, hi + 0.4, f"{v:.1f}", ha="center", fontsize=5.8)
-    bx.set_xticks(x)
-    bx.set_xticklabels([lab for _, lab, _, _ in models], fontsize=6.5, rotation=30, ha="right")
-    bx.set_ylabel("Modeled Decode Time Saved (%)")
-    bx.set_ylim(0, 24)
-    bx.set_title("Cache Savings per Checkpoint (B = 1, 25 GB/s)", fontsize=8.5)
-    bx.legend(fontsize=7, loc="upper left")
-    panel_label(bx, "b", dx=0.0, dy=1.08)
-    fig.tight_layout(w_pad=2)
-    save(fig, "fig_models")
+            ax.bar(xx, v, w * 0.92, color=c, alpha=a, hatch=h, edgecolor="white", lw=0.5, zorder=2)
+            ax.errorbar(xx, v, yerr=[[v - lo], [hi - v]], color=INK, capsize=2, lw=0.7, zorder=3)
+            ax.text(xx, hi + 0.4, f"{v:.1f}", ha="center", va="bottom", fontsize=6.8, color=INK)
+    ax.set_ylim(0, 24)
+    ax.set_yticks([0, 10, 20])
+    ax.set_ylabel("Modeled Decode Time Saved (%)")
+    ax.set_xticks(range(len(MODELS)))
+    ax.set_xticklabels([wrap2(name) for _, name in MODELS], fontsize=7.5, linespacing=1.1)
+    ax.tick_params(axis="x", length=0)
+    from matplotlib.patches import Patch
+    ax.legend([Patch(color=INK, alpha=a) for a in (1.0, 0.5)], ["Next-Step Predictor", "16-Step Predictor"],
+              loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, fontsize=7.5, handlelength=1.2)
+    ygrid(ax)
+    fig.tight_layout()
+    save(fig, "fig12_models_cache")
+
+
+def chat_models(res):
+    s = summary_all(res)
+    return s[s.chat == 1]
+
+
+def fig_hero(res, save):
+    from matplotlib.colors import to_rgb
+    from matplotlib.patches import FancyBboxPatch, PathPatch, Rectangle
+    from matplotlib.path import Path as MPath
+
+    Ns = [1, 2, 4, 8, 16, 32, 64]
+    rho = pd.read_csv(res / "models" / "all_models_rho.csv")
+    rho_all = np.array([rho[rho.model == m].set_index("N").loc[Ns, "rho"].values for m in chat_models(res).model])
+    ec = pd.read_csv(res / "models" / "expert_consistency.csv")
+    ec = ec[ec.metric == "trunk_lift"]
+    lift_all = np.array([g.set_index("N").loc[Ns, "value"].values for _, g in ec.groupby("model")
+                         if set(Ns) <= set(g.N)])
+
+    def tint(c, a):
+        return tuple(1 - a * (1 - np.array(to_rgb(c))))
+
+    fig = plt.figure(figsize=(7.0, 2.5))
+    gs = fig.add_gridspec(2, 2, width_ratios=[4.0, 2.06], hspace=0.22, wspace=0.26,
+                          left=0.005, right=0.99, bottom=0.14, top=0.9)
+    axa = fig.add_subplot(gs[:, 0])
+    ax_r = fig.add_subplot(gs[0, 1])
+    ax_l = fig.add_subplot(gs[1, 1], sharex=ax_r)
+
+    # (a) Schematic: four branches select the same experts at t+1 and different ones at t+64. Illustrative only.
+    E, cs, cg = 6, 1.35, 0.3
+    row_w = E * (cs + cg) - cg
+    col_x = [16.8, 30.2]
+    row_c = [13.2, 9.8, 6.4, 3.0]
+    picks = [[{1, 4}] * 4, [{0, 4}, {2, 5}, {1, 3}, {3, 5}]]
+    empty = tint(INK, 0.10)
+    yc = np.mean(row_c)
+    toks, tw, tg, th = ["The", "cat", "sat", "on"], 2.7, 0.35, 1.9
+    for i, wd in enumerate(toks):
+        x = i * (tw + tg)
+        axa.add_patch(FancyBboxPatch((x, yc - th / 2), tw, th, boxstyle="round,pad=0,rounding_size=0.3",
+                                     fc="white", ec=INK, lw=0.8, zorder=3))
+        axa.text(x + tw / 2, yc - 0.05, wd, ha="center", va="center", fontsize=8, color=INK, zorder=4)
+    past_end = len(toks) * (tw + tg) - tg
+    fork = (past_end + 1.4, yc)
+    axa.plot([past_end, fork[0]], [yc, yc], color=INK, lw=1.2, zorder=2)
+    axa.scatter([fork[0]], [yc], s=22, color=INK, edgecolor="white", lw=0.8, zorder=5)
+    axa.text(past_end - tw / 2, yc - th / 2 - 0.45, "Step t", ha="center", va="top", fontsize=7, color=INK)
+    axa.text(past_end / 2, yc + th / 2 + 0.5, "Shared Past", ha="center", va="bottom", fontsize=8.5, color=INK)
+    axa.text(fork[0] + 0.6, row_c[-1], "Sampled Branches", ha="right", va="center", fontsize=7, color=MUTED)
+    for y in row_c:
+        (x0, y0), (x1, y1) = fork, (col_x[0] - 0.3, y)
+        dx = (x1 - x0) * 0.55
+        path = MPath([(x0, y0), (x0 + dx, y0), (x1 - dx, y1), (x1, y1)],
+                     [MPath.MOVETO, MPath.CURVE4, MPath.CURVE4, MPath.CURVE4])
+        axa.add_patch(PathPatch(path, fc="none", ec=VIOLET, lw=1.0, zorder=2))
+        axa.plot([col_x[0] + row_w + 0.35, col_x[1] - 0.35], [y, y], color=VIOLET, lw=1.0, ls=(0, (1.5, 2.0)))
+    top, bot = row_c[0] + cs / 2, row_c[-1] - cs / 2
+    notes = [("Same Experts", "All 4 Branches Agree"), ("Different Experts", "No Common Expert")]
+    for x0, rows, lab, (n1, n2) in zip(col_x, picks, ["t+1", "t+64"], notes):
+        xm = x0 + row_w / 2
+        axa.text(xm, top + 0.4, lab, ha="center", va="bottom", fontsize=8.5, color=INK)
+        for y, sel in zip(row_c, rows):
+            for e in range(E):
+                axa.add_patch(Rectangle((x0 + e * (cs + cg), y - cs / 2), cs, cs, lw=0, zorder=3,
+                                        fc=VIOLET if e in sel else empty))
+        axa.text(xm, bot - 0.5, n1, ha="center", va="top", fontsize=8, color=INK)
+        axa.text(xm, bot - 1.85, n2, ha="center", va="top", fontsize=7, color=MUTED)
+    for i, (fc, lab) in enumerate([(VIOLET, "Selected Expert"), (empty, "Unselected Expert")]):
+        yy = top + 2.5 - i * 1.75
+        axa.add_patch(Rectangle((0, yy - cs / 2), cs, cs, lw=0, fc=fc, zorder=3))
+        axa.text(cs + 0.5, yy - 0.05, lab, ha="left", va="center", fontsize=7, color=INK)
+    axa.set_xlim(-0.1, col_x[1] + row_w + 0.1)
+    axa.set_ylim(bot - 3.0, top + 3.9)
+    axa.set_aspect("equal", adjustable="datalim")
+    axa.axis("off")
+    axa.set_title("(a)", fontsize=9, pad=4)
+
+    # (b) Thin gray lines are single models, the colored line is the median over models.
+    for ax, allv, col in ((ax_r, rho_all, VIOLET), (ax_l, lift_all, TEAL)):
+        for v in allv:
+            ax.plot(Ns, v, color=tint(INK, 0.22), lw=0.7, zorder=2)
+        ax.plot(Ns, np.median(allv, axis=0), color=col, lw=1.8, marker="o", ms=3.2, zorder=4)
+        ax.set_xscale("log", base=2)
+        ax.minorticks_off()
+        ygrid(ax)
+    med = np.median(rho_all, axis=0)
+    ax_r.set_ylim(0, 1.06)
+    ax_r.set_yticks([0, 0.5, 1])
+    ax_r.set_yticklabels(["0", "0.5", "1"])
+    ax_r.set_ylabel("Ceiling ρ(N)")
+    ax_r.text(Ns[0] * 1.12, med[0] + 0.02, f"{med[0]:.2f}", fontsize=7, color=INK, ha="left", va="bottom")
+    plt.setp(ax_r.get_xticklabels(), visible=False)
+    ax_l.set_yscale("log", base=2)
+    ax_l.set_yticks([1, 4, 16])
+    ax_l.set_yticklabels(["1×", "4×", "16×"])
+    ax_l.minorticks_off()
+    ax_l.set_ylim(0.8, 32)
+    ax_l.axhline(1, color=MUTED, lw=0.8, ls=":", zorder=1)
+    ax_l.set_ylabel("Return Lift")
+    ax_l.set_xticks([1, 4, 16, 64])
+    ax_l.set_xticklabels(["1", "4", "16", "64"])
+    ax_l.set_xlim(0.85, 75)
+    ax_l.set_xlabel("Steps Ahead N")
+    fig.align_ylabels([ax_r, ax_l])
+    ax_r.set_title("(b)", fontsize=9, pad=4)
+    save(fig, "fig01_hero")
+
+
+def fig_experts(res, save):
+    from matplotlib.lines import Line2D
+
+    chat = chat_models(res)
+    sty = lab_styles(summary_all(res))
+    ec = pd.read_csv(res / "models" / "expert_consistency.csv")
+    names = list(chat.model)
+    fig = plt.figure(figsize=(FULL_W, 6.4))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1, 0.9], hspace=0.5, wspace=0.32)
+    axa, axb, axc = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])
+    for name in names:
+        d = ec[ec.model == name]
+        c, ls, _ = sty[name]
+        kw = dict(color=c, ls=ls, marker="o", ms=2.4, lw=1.2, zorder=3)
+        a = d[d.metric == "trunk_lift"].sort_values("N")
+        if len(a):
+            axa.plot(a.N.astype(int), a.value, **kw)
+        b = d[d.metric == "branch_all8_union_fraction"].sort_values("N")
+        axb.plot(b.N.astype(int), b.value, **kw)
+    for ax in (axa, axb):
+        ax.set_xscale("log", base=2)
+        ax.set_xticks([1, 4, 16, 64])
+        ax.set_xticklabels(["1", "4", "16", "64"])
+        ax.minorticks_off()
+        ax.set_xlim(0.85, 75)
+        ax.set_xlabel("Steps Ahead N")
+        ygrid(ax)
+    axa.set_yscale("log", base=2)
+    axa.set_yticks([1, 4, 16])
+    axa.set_yticklabels(["1×", "4×", "16×"])
+    axa.minorticks_off()
+    axa.set_ylim(0.9, 28)
+    axa.axhline(1, color=MUTED, lw=0.8, ls=":", zorder=2)
+    axa.set_ylabel("Times More Likely than Chance")
+    axa.set_title("(a)  An Expert Stays Selected", fontsize=9)
+    axb.set_ylim(0, 1)
+    axb.set_ylabel("Share Picked by All 8")
+    axb.set_title("(b)  Sampled Branches Agree", fontsize=9)
+    for i, name in enumerate(names):
+        c, _, h = sty[name]
+        v = ec[(ec.model == name) & (ec.metric == "window64_working_set_fraction")].value
+        if len(v):
+            axc.bar(i, v.iloc[0], 0.74, color=c, hatch=h, edgecolor="white", lw=0.5, zorder=2)
+            axc.text(i, v.iloc[0] + 0.02, f"{v.iloc[0]:.2f}", ha="center", va="bottom", fontsize=6.5, color=INK)
+    axc.set_ylim(0, 1.12)
+    axc.set_yticks([0, 0.5, 1])
+    axc.set_xlim(-0.6, len(names) - 0.4)
+    axc.set_xticks(range(len(names)))
+    axc.set_xticklabels(names, rotation=45, ha="right", rotation_mode="anchor", fontsize=7)
+    axc.tick_params(axis="x", length=0)
+    axc.set_ylabel("Share of Experts Used")
+    axc.set_title("(c)  Experts Used in a 64-Token Window", fontsize=9)
+    handles = [Line2D([], [], color=sty[n][0], ls=sty[n][1], marker="o", ms=2.4, lw=1.2) for n in names]
+    fig.legend(handles, names, loc="lower center", ncol=3, fontsize=7, bbox_to_anchor=(0.5, 0.835),
+               handlelength=2.2, columnspacing=1.0, labelspacing=0.25)
+    fig.subplots_adjust(top=0.79, left=0.1, right=0.98)
+    save(fig, "fig05_experts")
+
+
+def fig_signals(res, save):
+    d = pd.read_csv(res / "predictors" / "signal_family_drops.csv")
+    d = d[d.N == 1]
+    names = list(dict.fromkeys(d.model))
+    fams = [("next_token", "Next-Token Distribution", "#5B6B82"), ("hidden", "Hidden States", "#B8C2D1"),
+            ("attention", "Attention", INK)]
+    fig, ax = plt.subplots(figsize=(FULL_W, 3.8))
+    w = 0.27
+    for j, (fam, lab, c) in enumerate(fams):
+        vals = [float(d[(d.model == m) & (d.family == fam)].captured_share_lost.iloc[0]) for m in names]
+        ax.bar(np.arange(len(names)) + (j - 1) * w, vals, w * 0.92, color=c, label=lab, zorder=2)
+    ax.axhline(0, color=INK, lw=0.6, zorder=3)
+    ax.set_xticks(range(len(names)))
+    ax.set_xticklabels(names, rotation=45, ha="right", rotation_mode="anchor", fontsize=7.5)
+    ax.tick_params(axis="x", length=0)
+    ax.set_xlim(-0.6, len(names) - 0.4)
+    ax.set_ylabel("Captured Share Lost")
+    ax.set_ylim(-0.003, 0.105)
+    ax.set_yticks([0, 0.02, 0.04, 0.06, 0.08, 0.1])
+    ygrid(ax)
+    ax.spines["bottom"].set_visible(False)
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), fontsize=7.5, ncol=3, handlelength=1.2)
+    fig.tight_layout()
+    save(fig, "fig09_signals")
+
+
+def fig_stages(res, save):
+    from matplotlib.colors import LinearSegmentedColormap, to_rgb
+
+    rep = pd.read_csv(res / "models" / "post_training_representative.csv").set_index("model")
+    tr = pd.read_csv(res / "models" / "post_training_transfer.csv")
+    families = [
+        ("AMD", "Instella-MoE-16B-A3B", [("Instella-Pretrain", "Pretrain"), ("Instella-Midtrain", "Midtrain"),
+                                         ("Instella-Base", "Base"), ("Instella-SFT", "SFT"), ("Instella-DPO", "DPO"),
+                                         ("Instella-Think", "Think")]),
+        ("Moonshot AI", "Moonlight-16B-A3B", [("Moonlight-Base", "Base"), ("Moonlight-Instruct", "Instruct")]),
+        ("Qwen", "Qwen3-30B-A3B", [("Qwen3-Base", "Base"), ("Qwen3-Instruct-2507", "Instruct-2507"),
+                                   ("Qwen3-Thinking-2507", "Thinking-2507")]),
+    ]
+    ramp_end = {"Moonshot AI": "#3A4458"}
+    fig = plt.figure(figsize=(FULL_W, 6.4))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.3], width_ratios=[6, 2, 3], hspace=0.7, wspace=1.0)
+    ax = fig.add_subplot(gs[0, :])
+    x0, ticks, labels = 0, [], []
+    for lab, fam, stages in families:
+        c = LAB_COLOR[lab]
+        xs = np.arange(len(stages)) + x0
+        k = [rep.loc[s, "kappa"] for s, _ in stages]
+        lo = [rep.loc[s, "ci_low"] for s, _ in stages]
+        hi = [rep.loc[s, "ci_high"] for s, _ in stages]
+        ax.bar(xs, k, 0.74, color=c, edgecolor="white", lw=0.5, zorder=2)
+        ax.errorbar(xs, k, yerr=[np.subtract(k, lo), np.subtract(hi, k)], color=MUTED if lab == "Moonshot AI" else INK,
+                    capsize=2, lw=0.7, ls="none", zorder=3)
+        for xx, v, h in zip(xs, k, hi):
+            ax.text(xx, h + 0.02, f"{v:.2f}", ha="center", va="bottom", fontsize=6.5, color=INK)
+        ax.text(xs.mean(), 1.1, fam, ha="center", va="bottom", fontsize=8, color=INK)
+        ticks += list(xs)
+        labels += [l for _, l in stages]
+        x0 += len(stages) + 0.8
+    ax.set_xticks(ticks)
+    ax.set_xticklabels(labels, rotation=35, ha="right", rotation_mode="anchor", fontsize=7.5)
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylim(0, 1.2)
+    ax.set_yticks([0, 0.5, 1])
+    ax.set_ylabel("Captured Share κ")
+    ax.set_title("(a)  Captured Share by Training Stage", fontsize=9, pad=10)
+    hm = []
+    for j, (lab, fam, stages) in enumerate(families):
+        bx = fig.add_subplot(gs[1, j])
+        hm.append(bx)
+        keys = [s for s, _ in stages]
+        mat = np.full((len(keys), len(keys)), np.nan)
+        for a, s in enumerate(keys):
+            for b, t in enumerate(keys):
+                r = tr[(tr.source == s) & (tr.target == t)]
+                if len(r):
+                    mat[a, b] = float(r.kappa.iloc[0])
+        end = ramp_end.get(lab, LAB_COLOR[lab])
+        cmap = LinearSegmentedColormap.from_list(lab, [tuple(0.97 + 0.03 * v for v in to_rgb(end)), end])
+        cmap.set_under(GRID)
+        bx.imshow(np.where(mat < 0, -1, mat), cmap=cmap, vmin=0, vmax=1)
+        for a in range(len(keys)):
+            for b in range(len(keys)):
+                v = mat[a, b]
+                bx.text(b, a, "<0" if v < 0 else f"{v:.2f}", ha="center", va="center", fontsize=6.5,
+                        color="white" if v > 0.6 else INK)
+        short = [l for _, l in stages]
+        bx.set_xticks(range(len(keys)))
+        bx.set_xticklabels(short, rotation=40, ha="right", rotation_mode="anchor", fontsize=7)
+        bx.set_yticks(range(len(keys)))
+        bx.set_yticklabels(short, fontsize=7)
+        bx.tick_params(length=0)
+        bx.spines[:].set_visible(False)
+        bx.set_anchor("N")
+        bx.set_title(fam, fontsize=8, color=INK, pad=4)
+        if j == 0:
+            bx.set_ylabel("Stage Trained On")
+    fig.canvas.draw()
+    top = max(b.get_position().y1 for b in hm)
+    xc = (hm[0].get_position().x0 + hm[-1].get_position().x1) / 2
+    fig.text(xc, top + 0.04, "(b)  Predictor Transfer Across Stages", ha="center", va="bottom", fontsize=9, color=INK)
+    r = fig.canvas.get_renderer()
+    low = min(b.get_tightbbox(r).transformed(fig.transFigure.inverted()).y0 for b in hm)
+    fig.text(xc, low - 0.015, "Stage Tested On", ha="center", va="top", fontsize=9, color=INK)
+    save(fig, "fig11_stages")
 
 
 def fig_overview(res, save):
@@ -478,24 +781,29 @@ def fig_overview(res, save):
     axs[0].set_yticks(y)
     axs[0].set_yticklabels([r.model for r in rows], fontsize=7)
     fig.tight_layout(w_pad=0.8)
-    save(fig, "fig_overview")
+    save(fig, "fig04_overview")
 
 
-FIGURES = {"fig_fork": fig_fork, "fig_ceiling": fig_ceiling,  "fig_captured": fig_captured, "fig_ladder": fig_ladder,
-           "fig_ablation": fig_ablation, "fig_models": fig_models, "fig_overview": fig_overview, "fig_cache": fig_cache}
+FIGURES = {
+    "fig01_hero": fig_hero, "fig02_fork": fig_fork, "fig03_ceiling": fig_ceiling, "fig04_overview": fig_overview,
+    "fig05_experts": fig_experts, "fig06_captured": fig_captured, "fig07_models_kappa": fig_models_kappa,
+    "fig08_ablation": fig_ablation, "fig09_signals": fig_signals, "fig10_ladder": fig_ladder,
+    "fig11_stages": fig_stages, "fig12_models_cache": fig_models_cache, "fig13_cache": fig_cache,
+}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", default="results", help="aggregated results directory (default: results)")
     ap.add_argument("--out", default="figures/out", help="output directory for SVG and PDF (default: figures/out)")
-    ap.add_argument("--png", default=None, help="optional directory for PNG previews")
-    ap.add_argument("--only", nargs="*", choices=sorted(FIGURES), help="draw only these figures")
+    ap.add_argument("--png", nargs="?", const="", default=None,
+                    help="also write PNG previews, into DIR if given, else into the --out directory")
+    ap.add_argument("--only", nargs="*", choices=list(FIGURES), help="draw only these figures")
     args = ap.parse_args()
     res = Path(args.results)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    png = Path(args.png) if args.png else None
+    png = None if args.png is None else Path(args.png or args.out)
     if png:
         png.mkdir(parents=True, exist_ok=True)
     apply_style()

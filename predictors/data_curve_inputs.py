@@ -11,7 +11,6 @@ hashes of those prompts. Per model:
 The 600 TEST sequences are unchanged. Output: <root>/step/nl4-v1/inputs/<model>/
 {7k,14k,max,test}.jsonl, test-targets/, and <root>/step/nl4-v1/pool-audit.json.
 """
-# from 代码/step_nl4_prepare_v1.py
 import argparse
 from collections import Counter
 import hashlib

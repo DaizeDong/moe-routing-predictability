@@ -1,6 +1,6 @@
 """Numerical checks of the fork estimators on synthetic arrays.
 
-Ported from 结果/10-逐步预测上限/verify.py (no real fork outcomes needed).
+No real fork outcomes are needed.
 """
 import unittest
 

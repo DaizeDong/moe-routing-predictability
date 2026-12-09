@@ -15,7 +15,6 @@ For every generated token t of every cohort sequence this records:
 Row t holds gen_ids[t] and its actual route; the next-token logits predict gen_ids[t+1].
 Output: <out>/<id>_s<sample>.npz, bases.npz and manifest.json.
 """
-# from 代码/step_features_v1.py
 import argparse
 import hashlib
 import json

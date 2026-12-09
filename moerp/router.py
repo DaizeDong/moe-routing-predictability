@@ -22,20 +22,17 @@ def is_softmax_router(model):
     return model.startswith('Qwen')
 
 
-# from 代码/step_hidden_geometry_v1.py
 def geometry_from_config(config):
     """Group-limited routing parameters from a Hugging Face config dict."""
     return dict(n_group=config.get('n_group', 1), topk_group=config.get('topk_group', 1),
                 norm_eps=config['rms_norm_eps'])
 
 
-# from 代码/step_hidden_geometry_v1.py and 代码/step_features_v1.py
 def folded_router(gate_weight, norm_weight):
     """W * gamma: the router matrix with the RMSNorm scale folded in, [E, hidden]."""
     return gate_weight*norm_weight[None]
 
 
-# from 代码/step_features_v1.py (norm_hook)
 def router_lens(h_source, folded_target, eps):
     """Raw lens logits of the target router applied to source hidden states.
 
@@ -56,14 +53,12 @@ def router_lens(h_source, folded_target, eps):
     return z @ np.asarray(folded_target, np.float32).T
 
 
-# from 代码/step_hidden_fit_v1.py
 def norm(q):
     """Floor at 1e-8 and renormalize to a distribution (float32)."""
     q = np.maximum(q, 1e-8).astype(np.float32)
     return q/q.sum(-1, keepdims=True)
 
 
-# from 代码/step_hidden_fit_v1.py
 def gate(g, k, model, bias, n_group=1, topk_group=1):
     """Physical gate from logits g [n, E].
 
@@ -91,7 +86,6 @@ def gate(g, k, model, bias, n_group=1, topk_group=1):
     return q.astype(np.float32), choice.astype(np.float32), mask, hard
 
 
-# from 结果/10-逐步预测上限/analyze.py (native_current)
 def native_topk(logits, model, bias, k, n_group=1, topk_group=1):
     """Deterministic native selection used for the N = 0 fork target.
 
@@ -109,7 +103,6 @@ def native_topk(logits, model, bias, k, n_group=1, topk_group=1):
     return np.argsort(-score, axis=-1, kind='stable')[:, :k]
 
 
-# from 代码/step_sig5_v1.py (physical)
 def physical(g, model, bias, k):
     """Selection score and hard top-k indicator without group limiting (lens path)."""
     choice = g if is_softmax_router(model) else expit(g) + bias
@@ -119,7 +112,6 @@ def physical(g, model, bias, k):
     return choice, y
 
 
-# from 代码/step_hidden_fit_v1.py (inclusion); equals 代码/step_sig5_v1.py when mask is None
 def inclusion(choice, k, factor=1., mask=None):
     """Soft top-k inclusion probabilities that sum to k over allowed experts.
 
@@ -145,7 +137,6 @@ def inclusion(choice, k, factor=1., mask=None):
     return (expit((choice - ((lo+hi)/2)[:, None])/scale)*mask).astype(np.float32)
 
 
-# from 代码/step_hidden_fit_v1.py
 def calibrated_gate(g, y, k, model, bias, n_group, topk_group, selection):
     """Pick the inclusion temperature factor in (0.25, 0.5, 1, 2) by MSE on the
     selection rows, then return (inclusion, mixing q, hard top-k, info)."""

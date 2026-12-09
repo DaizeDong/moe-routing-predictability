@@ -15,7 +15,6 @@ Inputs come from the multi-model fork collection:
   --prepared    folder with geometry.pt and receipt.json for this model
   --weights     checkpoint folder with model.safetensors.index.json (embedding only)
 """
-# from 代码/e14_fit.py, with ridge/mix from 代码/e14_linear.py and statistics from 代码/e14_statistics.py
 import argparse
 import csv
 import hashlib
@@ -31,7 +30,6 @@ from linear_stack import ridge, mix
 
 
 def dense64(ids, E):
-    # from 代码/e14_statistics.py (dense)
     assert np.all((ids >= 0) & (ids < E))
     y = np.zeros((*ids.shape[:-1], E), np.float64)
     np.put_along_axis(y, ids.astype(np.int64), 1, axis=-1)
@@ -39,7 +37,6 @@ def dense64(ids, E):
 
 
 def components(q, within, weights):
-    # from 代码/e14_statistics.py; q[S,E], within[S] = trace of the unbiased branch covariance
     q = np.asarray(q, np.float64)
     within = np.asarray(within, np.float64)
     w = np.asarray(weights, np.float64)
@@ -54,7 +51,6 @@ def components(q, within, weights):
 
 
 def scores(q, within, pred, weights):
-    # from 代码/e14_statistics.py
     B, W = components(q, within, weights)
     n = weights.sum(-1)
     D = weights @ (np.square(np.asarray(pred)-q).sum(-1)-within/8)/n
@@ -63,13 +59,11 @@ def scores(q, within, pred, weights):
 
 
 def recall(pred, target, k, multipliers=(1, 2, 4, 8)):
-    # from 代码/e14_statistics.py
     order = np.argsort(-pred, axis=-1, kind='stable')
     return np.stack([np.take_along_axis(target, order[:, :min(m*k, target.shape[-1])], axis=-1).sum(-1)/k for m in multipliers], -1)
 
 
 def summary(values):
-    # from 代码/e14_statistics.py
     values = np.asarray(values, np.float64)
     finite = values[1:][np.isfinite(values[1:])]
     return dict(point=float(values[0]) if np.isfinite(values[0]) else None,
@@ -78,7 +72,6 @@ def summary(values):
 
 
 def bootstrap_weights(all_ids, state_ids, counts):
-    # from 代码/e14_analyze.py (weights)
     where = {pid: i for i, pid in enumerate(all_ids)}
     return np.vstack((np.ones(len(state_ids)), counts[:, [where[x] for x in state_ids]])).astype(np.float64)
 

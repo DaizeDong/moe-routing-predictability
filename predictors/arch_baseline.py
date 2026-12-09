@@ -7,7 +7,6 @@ stream_heads.py (full/step); the remaining 480 are computed here with the
 original Stream capture (context 32), independent of the selected architecture.
 Output: <out>/step/<id>_s<k>.npz with t and tf1 [positions, 4 horizons, L, E].
 """
-# from 代码/step_arch_baseline_v1.py
 import argparse
 import json
 from pathlib import Path

@@ -6,7 +6,6 @@ its last fork point. Saves <out>/<id>.npz (tokens, routes), the router and
 RMSNorm weights (weights.npz), the BF16 input embedding (embedding.bf16 +
 embedding.json) and done.json. Default output: <root>/step/fork11/prefix/<model>.
 """
-# from 代码/step_fork_prefix_v1.py
 import argparse
 import hashlib
 import json

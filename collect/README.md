@@ -8,7 +8,7 @@ These scripts produce the raw routing data behind the ceiling and routing-memory
 | `fork_generate.py` | Samples the decoding path and the branches with vLLM. |
 | `fork_capture.py` | Replays each branch in Hugging Face Transformers with router hooks and saves routes, candidate scores and fork states. |
 | `integrity.py` | Per-file checks used by the capture, and a CPU audit of a finished model folder. |
-| `models.yaml` | Eleven of the sixteen MoE models (the five fully analyzed checkpoints and the six further models) with Hugging Face repo ids and the pinned revisions of the original run. |
+| `models.yaml` | Eleven of the sixteen MoE models (the five fully analyzed checkpoints and the six further models) with Hugging Face repo ids and the pinned revisions of the original run. gpt-oss-120b, GLM-4.5, GLM-4.5-Air, Qwen3-Next-80B-A3B-Instruct and MiMo-V2.6-Flash have no entry yet. |
 | `models.py` | Resolves a `models.yaml` key to its repo id and revision. |
 | `instella_vllm.py` | vLLM registration shim for Instella-MoE, which vLLM does not support natively. Loaded automatically. |
 
@@ -23,7 +23,7 @@ These scripts produce the raw routing data behind the ceiling and routing-memory
 
 ## Requirements
 
-- Python 3.10 or newer, PyTorch, Transformers, vLLM, NumPy, and `datasets` (only for `build_prompts.py pool`).
+- Python 3.10 or newer with `pip install -e ".[gpu]"` from the repository root, which installs PyTorch, Transformers, vLLM, PyYAML and `datasets` (only for `build_prompts.py pool`).
 - The original run used vLLM 0.10.1 with Transformers 4.x. Instella needs the bundled shim, tensor parallel size 1, and eager mode (both set automatically).
 - Model weights are downloaded from the Hugging Face Hub at the pinned revision, or read from a local directory passed as `--model`.
 
@@ -57,7 +57,7 @@ Add `--limit 3` to steps 2 and 3 for a smoke test. To split one model over sever
 
 The pool is built from GSM8K, MBPP, CodeSearchNet, WikiText-103, UltraChat 200k, Alpaca-zh, arXiv summarization, CNN/DailyMail, LexGLUE ECtHR, PubMedQA, FLORES-200 (13 languages), PG-19, and derived structured and tool-call formats, with seed 20261104 and 32 to 8,000 tokens per prompt under the Qwen3 tokenizer. Synthetic control rows are added but never sampled for forks.
 
-The sample draws 1,000 prompts with quotas proportional to (domain, language) and seed 20261105. The original draw used a fixed list of candidate IDs (non-control prompts) that is not rebuilt here; a list like it can be passed with `--eligible`. Without it, every non-control row is a candidate. The source datasets are not pinned to revisions, so a rebuilt pool can differ from the original. The exact prompt IDs of the original run are not shipped yet; they will be added with the public release.
+The sample draws 1,000 prompts with quotas proportional to (domain, language) and seed 20261105. The original draw used a fixed list of candidate IDs (non-control prompts) that is not rebuilt here; a list like it can be passed with `--eligible`. Without it, every non-control row is a candidate. The source datasets are not pinned to revisions, so a rebuilt pool can differ from the original. The 1,000 prompts of the original run, with their IDs, are in the Hugging Face dataset [DaizeDong/moe-routing-predictor-prompts](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts).
 
 ## Output Layout
 
@@ -95,7 +95,10 @@ Memory: the 16B models fit on one 64 GB-class GPU. The 30B Qwen3 models need abo
 
 ## Notes on the Eleven Models
 
-- The five models marked `fork10` in `models.yaml` were collected with exactly these scripts.
-- The six models marked `newer` were originally collected by a separate Hugging Face sampler with the same design: the same prompts, forks, branch count, horizon, temperature, top-p and per-prompt seeds. Running them here measures the same quantities, but the random draws differ.
+The other five models of the paper (gpt-oss-120b, GLM-4.5, GLM-4.5-Air, Qwen3-Next-80B-A3B-Instruct and MiMo-V2.6-Flash) were collected with the same design but have no `models.yaml` entry yet. Pass their Hugging Face repo id to `--model` to try them.
+
+
+- The five fully analyzed checkpoints (group `fork10` in `models.yaml`) were collected with exactly these scripts.
+- The six further models (group `newer`) were originally collected by a separate Hugging Face sampler with the same design: the same prompts, forks, branch count, horizon, temperature, top-p and per-prompt seeds. Running them here measures the same quantities, but the random draws differ.
 - gpt-oss-20b ships MXFP4 experts. The original replay used BF16 weights dequantized on CPU, and Transformers also dequantizes when no MXFP4 kernel is available.
 - Inkling-2-Mini needs a Transformers build that contains its model code and BF16 weights converted from the native checkpoint. See the note in `models.yaml`.

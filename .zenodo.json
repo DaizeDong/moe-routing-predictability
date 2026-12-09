@@ -42,7 +42,9 @@
     "expert prefetching",
     "expert offloading",
     "expert caching",
-    "large language model inference"
+    "LLM inference",
+    "sparse models",
+    "interpretability"
   ],
   "related_identifiers": [
     {

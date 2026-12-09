@@ -39,7 +39,6 @@ TEMPERATURE = 0.8
 TOP_P = 0.95
 
 
-# from 代码/gen_vllm.py _is_instella (reads the config instead of a local file)
 def is_instella(model, revision=None):
     try:
         from transformers import AutoConfig
@@ -82,7 +81,6 @@ def load_done(out):
     return {r['id'] for r in saved}
 
 
-# from 代码/fork_generate.py main (the --resume path, now the default)
 def generate_stable(llm, SamplingParams, rows, prompts, out, seed, batch_size):
     with out.open('a', encoding='utf-8') as f:
         for start in range(0, len(rows), batch_size):
@@ -117,7 +115,6 @@ def generate_stable(llm, SamplingParams, rows, prompts, out, seed, batch_size):
                 print(json.dumps({'generated': entry['id'], 'forks': list(entry['branches'])}), flush=True)
 
 
-# from 代码/fork_generate.py main (the default path of the first collection pass)
 def generate_engine_seed(llm, SamplingParams, rows, prompts, out):
     sp = SamplingParams(temperature=TEMPERATURE, top_p=TOP_P, max_tokens=TRUNK_TOKENS)
     trunks = llm.generate([{'prompt_token_ids': x} for x in prompts], sp)

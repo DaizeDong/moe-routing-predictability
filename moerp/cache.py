@@ -40,7 +40,6 @@ STRESS_SEED = 20261121
 LRU, LFU, FORECAST, HYBRID, PREDICTIVE_MARKER, BYTE_GUARD, RANDOM_MARKER = range(7)
 
 
-# from 代码/prefetch12v3_engine.py
 @njit(cache=True)
 def next_references(actual, sizes, offsets, E):
     """Position code s*E + r of the next reference of the same expert (Belady)."""
@@ -57,7 +56,6 @@ def next_references(actual, sizes, offsets, E):
     return out
 
 
-# from 代码/prefetch12v3_engine.py
 @njit(cache=True)
 def paging(actual, sizes, counts, offsets, C, mode, ranks, nxt):
     """Mandatory-admission paging: mode 0 LRU, 1 cumulative LFU/LRU tie, 2 exact Belady, 3 forecast.
@@ -118,7 +116,6 @@ def paging(actual, sizes, counts, offsets, C, mode, ranks, nxt):
     return misses, hits, tokenhits
 
 
-# from 代码/prefetch12v4_engine.py
 @njit(cache=True)
 def replay(actual, sizes, counts, offsets, C, mode, q, eta, weight, seed, cutovers):
     """CPU paging: 0 LRU; 1 LFU; 2 pure forecast; 3 hybrid; 4 Predictive Marker; 5 byte guard; 6 Marker.
@@ -294,7 +291,6 @@ def replay(actual, sizes, counts, offsets, C, mode, q, eta, weight, seed, cutove
     return misses, hits, tokenhits, calls, switches, stats
 
 
-# from 代码/prefetch12v4_run.py
 def first_cost_crossing(miss, lru, compute, pred, offsets, load_ms):
     """Earliest observed prefix crossing of 1.05 x LRU time; the counterfactual tail is never read.
 
@@ -315,7 +311,6 @@ def first_cost_crossing(miss, lru, compute, pred, offsets, load_ms):
     return cuts, overshoot
 
 
-# from 代码/prefetch12v4_run.py
 def corrupt(q1, q16, eta, offsets, condition, seed):
     """Stress forecasts: 'noise' multiplies by lognormal(0, 1) per 64-step block, 'shuffle' permutes experts."""
     if condition == 'clean':
@@ -342,7 +337,6 @@ def corrupt(q1, q16, eta, offsets, condition, seed):
     return a, b, c
 
 
-# from 代码/prefetch12v2_run.py
 def wquantile(value, weight, q):
     """Weighted quantile with integer weights (e.g. live requests per step)."""
     order = np.argsort(value, kind='stable')
@@ -357,7 +351,6 @@ def wquantile(value, weight, q):
     return float(v[np.searchsorted(cum, lo, side='right')])
 
 
-# from 代码/prefetch12v4b_prepare.py
 def hazards(prob):
     """Marginals at the four heads and the independent any-use hazard over leads 1..16.
 
@@ -377,7 +370,6 @@ def hazards(prob):
     return out
 
 
-# from 代码/prefetch12_amort_common.py
 def aligned(prob, m, compute_eta=True):
     """At source s reuse the forecast paid at refresh r = floor(s/m)*m.
 
@@ -432,13 +424,11 @@ def aligned(prob, m, compute_eta=True):
     return out, eta
 
 
-# from 代码/prefetch12_final_replay.py
 def is_decision_line(line):
     """Decision-target heads (dtgt_*) predict the H16 window directly in their fourth output."""
     return line.startswith('dtgt_')
 
 
-# from 代码/prefetch12_final_replay.py
 def source_scores(p, m, line, head):
     """Retention scores at each source step from forecasts refreshed every m steps.
 
@@ -455,7 +445,6 @@ def source_scores(p, m, line, head):
     return hazards(p)[:, 4] if m == 1 else aligned(p, m, compute_eta=False)[0][:, 1]
 
 
-# from 代码/prefetch12_final_replay.py (base, trace construction) and 代码/prefetch12v2_batches.py
 def build_batch_trace(seqs, B, rep, E, L, k):
     """Deterministic random static batches and their union reference trace.
 
@@ -490,7 +479,6 @@ def build_batch_trace(seqs, B, rep, E, L, k):
     return meta, x
 
 
-# from 代码/prefetch12_final_replay.py (base, cost and baseline part)
 def attach_costs(meta, x, model, capacities=CAPACITIES, baseline=None):
     """Add roofline compute time, expert bytes and LRU/LFU baseline misses to x.
 
@@ -513,7 +501,6 @@ def attach_costs(meta, x, model, capacities=CAPACITIES, baseline=None):
     return x
 
 
-# from 代码/prefetch12_final_replay.py
 def batch_scores(seqs, meta, m, line, head):
     """Batch retention scores: per-request source scores summed over live requests.
 
@@ -533,7 +520,6 @@ def batch_scores(seqs, meta, m, line, head):
     return q
 
 
-# from 代码/prefetch12_final_replay.py
 def evaluate(meta, x, q, C, weight, m, cost, profile, unguarded=None, maintenance=None):
     """Time-guarded hybrid replay of one configuration.
 
@@ -577,7 +563,6 @@ def evaluate(meta, x, q, C, weight, m, cost, profile, unguarded=None, maintenanc
                 group_lru=sums(ref), group_lfu=sums(other))
 
 
-# from 代码/prefetch12_final_replay.py
 def stress(q, meta, condition, seed):
     """Stress a batch score tensor: lognormal noise per 64 steps or expert shuffle per group and layer."""
     if condition == 'clean':
@@ -601,7 +586,6 @@ def stress_seed(model_index, B, rep):
     return STRESS_SEED + 100003*model_index + 997*B + rep
 
 
-# from 代码/prefetch12_final_replay.py (select, choose)
 def choose(rows):
     """Validation choice with ties (within 1e-12 relative) resolved toward
     no prediction, LRU, lexicographic line, smaller refresh, smaller weight."""
@@ -611,7 +595,6 @@ def choose(rows):
     return min(tied, key=lambda r: (r['weight'] > 0, r['line'] != 'lru', r['line'], r['refresh'], r['weight']))
 
 
-# from 代码/prefetch12_final_report.py (bootstrap)
 def sequence_bootstrap_weights(seqs_by_model, draws, seed=2026111201):
     """Paired prompt/sample bootstrap for the TEST replay.
 
@@ -640,7 +623,6 @@ def sequence_bootstrap_weights(seqs_by_model, draws, seed=2026111201):
     return weights
 
 
-# from 代码/prefetch12_final_report.py (project)
 def project(group_sums, meta, seqweights):
     """Per-draw mean batch-step time: each frozen group weighted by the mean
     multiplicity of its member sequences (no counterfactual rebatching)."""

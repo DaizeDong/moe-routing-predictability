@@ -8,7 +8,6 @@ id. No fitting happens in this module. Compare candidates on identical
 positions; bootstrap whole prompt clusters, keeping all samples and positions
 of a prompt together.
 """
-# from 代码/step_scorer_v1.py (the research code pinned its SHA-256; the logic is unchanged)
 import numpy as np
 
 HORIZONS = (1, 2, 4, 8, 16, 32, 64)

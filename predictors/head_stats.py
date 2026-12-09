@@ -13,7 +13,6 @@ variance:
 Row 0 of every weight matrix is the point estimate; rows 1.. are bootstrap
 draws. All candidates share every draw, so paired differences are exact.
 """
-# from 代码/step_nl3_report_v1.py (helpers shared by the nl3, nl4, arch and distill reports)
 import csv
 import hashlib
 

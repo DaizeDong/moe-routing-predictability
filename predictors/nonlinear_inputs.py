@@ -9,7 +9,6 @@ For every model, under <root>/step/nl-v1/inputs/<model>/:
                      plus targets.npy: the literal archived 8-branch top-k at N in {1,2,4,16}
   step-targets/      actual routes and tokens of the 120 frozen TEST sequences
 """
-# from 代码/step_nonlinear_prepare_v1.py and 代码/step_nonlinear_targets_v1.py
 import argparse
 import json
 import shutil
@@ -23,7 +22,6 @@ NS = (1, 2, 4, 16)
 
 
 def prepare(root, model):
-    # from 代码/step_nonlinear_prepare_v1.py
     out = root/'step/nl-v1/inputs'/model
     out.mkdir(parents=True, exist_ok=True)
     sources = {'inputs.jsonl': root/'step/feat2/inputs'/f'{model}.jsonl',
@@ -47,7 +45,6 @@ def prepare(root, model):
 
 
 def targets(root, model):
-    # from 代码/step_nonlinear_targets_v1.py: literal frozen fork targets, preserving branch order
     out = root/'step/nl-v1/inputs'/model/'fork'
     prepared = json.loads((out/'prepared.json').read_text())
     base = root/'fork'/FORK_DIRS[model]

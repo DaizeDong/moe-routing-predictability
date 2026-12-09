@@ -13,11 +13,10 @@ All confidence intervals resample whole prompts (every fork point of a prompt
 moves together) with a fixed seed.
 
 Two code paths are kept:
-  * Experiment 10 (five chat models): functions in the first part, taken from
-    结果/10-逐步预测上限/analyze.py.
-  * Newer models (experiment 14): per-state variants in the second part, taken
-    from 代码/e14_statistics.py. They use a multinomial prompt bootstrap over
-    states and a separate exponential memory fit.
+  * The five fully analyzed checkpoints: functions in the first part.
+  * The further models: per-state variants in the second part. They use a
+    multinomial prompt bootstrap over states and a separate exponential
+    memory fit.
 """
 import numpy as np
 from scipy.special import xlogy
@@ -33,7 +32,6 @@ K_BRANCHES = 8
 # Experiment 10 estimators
 # ---------------------------------------------------------------------------
 
-# from 结果/10-逐步预测上限/analyze.py
 def dense(ids, experts):
     """Top-k expert IDs [..., k] -> binary indicator [..., experts] (float64)."""
     y = np.zeros((*ids.shape[:-1], experts), np.float64)
@@ -41,7 +39,6 @@ def dense(ids, experts):
     return y
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def branch_stats(y, k, budgets=BUDGETS):
     """Per-fork branch statistics.
 
@@ -65,7 +62,6 @@ def branch_stats(y, k, budgets=BUDGETS):
     return q, within, recalls, held
 
 
-# from 结果/10-逐步预测上限/analyze.py (inner loop of extract)
 def fork_targets(branch_topk, lengths, current_ids, experts, k):
     """Sufficient statistics of one fork state for every target in TARGETS.
 
@@ -97,7 +93,6 @@ def fork_targets(branch_topk, lengths, current_ids, experts, k):
     return out
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def summarize(q, within, recall, lobo, pid, P, weights, repeats=K_BRANCHES):
     """Unclipped A2 ANOVA. Weights resample prompts with all their fork points.
 
@@ -129,7 +124,6 @@ def summarize(q, within, recall, lobo, pid, P, weights, repeats=K_BRANCHES):
     return sb, sw, rec, held, count
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def bootstrap_weights(P, B, seed=SEED):
     """Prompt-cluster multiplicities [B+1, P]; row 0 is all ones (point estimate)."""
     rng = np.random.default_rng(seed)
@@ -140,13 +134,11 @@ def bootstrap_weights(P, B, seed=SEED):
     return out
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def interval(x):
     """Percentile 95% interval over bootstrap rows 1..B (row 0 is the point)."""
     return tuple(map(float, np.quantile(x[1:], [.025, .975])))
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def layer_groups(layers):
     """Per layer, early/middle/late thirds and all layers, as (name, indices)."""
     groups = [(str(l), [j]) for j, l in enumerate(layers)]
@@ -156,7 +148,6 @@ def layer_groups(layers):
     return groups
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def aggregate_rows(model, cohort, N, sb, sw, rec, held, counts, layers, ids, boot=True):
     """rho rows and Recall* rows for every layer group. rho = sum B / sum (B + W)."""
     rows, rr = [], []
@@ -180,7 +171,6 @@ def aggregate_rows(model, cohort, N, sb, sw, rec, held, counts, layers, ids, boo
     return rows, rr
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def profile_fit(curves, horizons, upper=1.):
     """Unweighted LS, I = a + b*exp(-h/tau), 0 <= a <= a+b <= upper.
 
@@ -224,13 +214,11 @@ def profile_fit(curves, horizons, upper=1.):
                 at_boundary=(best == 0) | (best == len(tau)-1))
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def entropy(p):
     """Elementwise Bernoulli entropy, nats. Exact zero at both endpoints."""
     return -xlogy(p, p) - xlogy(1-p, 1-p)
 
 
-# from 结果/10-逐步预测上限/analyze.py
 def information_stats(q, pid, P, weights, K=K_BRANCHES):
     """Additive marginal MI, not joint-set MI. First-order conditional-entropy jackknife.
 
@@ -265,7 +253,6 @@ def _cohort_mask(valid, ni, cohort):
     return mask
 
 
-# from 结果/10-逐步预测上限/analyze.py (analyze, without file I/O)
 def rho_tables(d, layers, model, B=1000):
     """rho, Recall* and rho-proxy memory rows from the per-fork statistics cache.
 
@@ -320,7 +307,6 @@ def rho_tables(d, layers, model, B=1000):
     return allrows, recalls, fits, bootcurves
 
 
-# from 结果/10-逐步预测上限/analyze.py (information_analysis, without file I/O)
 def information_tables(d, layers, model, B=1000):
     """Marginal MI I(N) rows and the routing-memory fits tau.
 
@@ -370,7 +356,6 @@ def information_tables(d, layers, model, B=1000):
     return rows, fits, boots
 
 
-# from 结果/10-逐步预测上限/analyze.py (request_baseline, statistics part)
 def request_rho(y, B=1000, model='', layers=(), target=''):
     """Request-level rho from R repeated free generations of each prompt.
 
@@ -396,7 +381,6 @@ def request_rho(y, B=1000, model='', layers=(), target=''):
 NS = HORIZONS
 
 
-# from 代码/e14_statistics.py
 def dense_checked(ids, E):
     """Like dense(), but asserts every ID is in range."""
     assert np.all((ids >= 0) & (ids < E))
@@ -405,7 +389,6 @@ def dense_checked(ids, E):
     return y
 
 
-# from 代码/e14_statistics.py
 def state_bootstrap_weights(prompt_ids, draws=1000, seed=SEED):
     """Multinomial prompt resampling expanded to states: [draws+1, states]."""
     ids = np.asarray(prompt_ids)
@@ -415,7 +398,6 @@ def state_bootstrap_weights(prompt_ids, draws=1000, seed=SEED):
     return np.vstack((np.ones(len(ids)), counts[:, inverse])).astype(np.float64)
 
 
-# from 代码/e14_statistics.py
 def state_components(q, within, weights):
     """Finite eight-branch ANOVA. q [S, E]; within [S] is the trace of the
     unbiased branch covariance. Returns B = Var(q) - W/8 and W per draw."""
@@ -432,7 +414,6 @@ def state_components(q, within, weights):
     return B, W
 
 
-# from 代码/e14_statistics.py
 def state_scores(q, within, pred, weights):
     """A2 noise-corrected scores of a predictor against the branch means.
 
@@ -448,14 +429,12 @@ def state_scores(q, within, pred, weights):
                     brier=(D+W)/q.shape[-1])
 
 
-# from 代码/e14_statistics.py
 def entropy_clipped(p):
     """Bernoulli entropy in nats with clipping instead of xlogy."""
     p = np.clip(np.asarray(p, np.float64), 0, 1)
     return -(p*np.log(np.maximum(p, 1e-300)) + (1-p)*np.log(np.maximum(1-p, 1e-300)))
 
 
-# from 代码/e14_statistics.py
 def state_information(q, weights, jackknife=True):
     """Additive marginal MI per draw; optional first-order jackknife (K = 8)."""
     n = weights.sum(-1)
@@ -470,7 +449,6 @@ def state_information(q, weights, jackknife=True):
     return marginal - weights @ h.sum(-1)/n
 
 
-# from 代码/e14_statistics.py
 def topk_recall(pred, target, k, multipliers=BUDGETS):
     """Mass of target among the top m*k experts of pred, over k, per multiplier."""
     order = np.argsort(-pred, axis=-1, kind='stable')
@@ -478,7 +456,6 @@ def topk_recall(pred, target, k, multipliers=BUDGETS):
                      for m in multipliers], -1)
 
 
-# from 代码/e14_statistics.py
 def oracle_recall(ybranches, k):
     """Plug-in Recall* and leave-one-branch-out recall from K = 8 branches."""
     q = ybranches.mean(0)
@@ -489,7 +466,6 @@ def oracle_recall(ybranches, k):
     return plugin, np.mean(loo, axis=0)
 
 
-# from 代码/e14_statistics.py
 def memory_fit(curves, horizons=NS, positive_only=False):
     """Exponential memory fit on a 1024-point log tau grid (0.05 to 4096).
 
@@ -538,7 +514,6 @@ def memory_fit(curves, horizons=NS, positive_only=False):
     return np.asarray(results)
 
 
-# from 代码/e14_statistics.py
 def summary(values):
     """Point (row 0) and percentile 95% interval over finite bootstrap rows."""
     values = np.asarray(values, np.float64)

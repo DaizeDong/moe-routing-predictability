@@ -10,7 +10,6 @@ alpha in {0.5, 1}, to the three equal-update points (descriptive only).
 Outputs fork_scores.csv, paired_deltas.csv, step_scores.csv,
 step_paired_deltas.csv, scaling_fits.csv, scaling_*.png/svg, methods.json.
 """
-# from 代码/step_nl4_report_v1.py
 import argparse
 import json
 from pathlib import Path

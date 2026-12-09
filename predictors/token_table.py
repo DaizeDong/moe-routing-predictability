@@ -8,7 +8,6 @@ the next-token expectation weights it by the top-50 next-token probabilities
 and assigns the missing or unseen mass to the TRAIN prior.
 Writes token_counts.npy, token_table.npz, token_next_{2,20}.npy, token_current.npy.
 """
-# from 代码/step_hidden_token_v1.py
 import argparse
 import json
 from pathlib import Path

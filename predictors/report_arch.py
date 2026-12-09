@@ -10,7 +10,6 @@ The blog's "Architecture Search" row is paired_deltas.csv, model macro.
 Also writes best_arch.json, the loader registry used by distill.py
 (architecture, model dimensions, checkpoint path relative to --root, sha256).
 """
-# from 代码/step_arch_report_v1.py
 import argparse
 import json
 from pathlib import Path

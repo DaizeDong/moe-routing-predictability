@@ -14,7 +14,6 @@ The selected architecture is refit on all 1,400 TRAIN sequences for 8 passes
 step sequences together with the frozen nl3 TF1 baseline. The N=1 frozen head
 of the blog is final/checkpoint.pt of the N=1 search.
 """
-# from 代码/step_arch_v1.py
 import argparse
 import gc
 import hashlib
