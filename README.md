@@ -1,44 +1,84 @@
+<div align="center">
+
 # How Predictable Is Expert Routing in MoE Models?
 
 Code, results and trained predictors for a measurement study of expert routing in 16 Mixture-of-Experts (MoE) language models.
 
-Daize Dong, Ximeng Sun, Shwai He, Huanwei Di, Ang Li, Hongyi Wang, Jiang Liu (AMD, Rutgers University, University of Maryland)
-
-[Paper](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/) | [PDF](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/moe-routing-predictability.pdf) | [Trained Predictors (HF)](https://huggingface.co/DaizeDong/moe-routing-predictors) | [Prompts (HF Dataset)](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts) | [BibTeX](#citation)
+[![Paper](https://img.shields.io/badge/Paper-Blog-0d6b5d?style=for-the-badge&logo=readthedocs&logoColor=white)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/)
+[![PDF](https://img.shields.io/badge/Paper-PDF-b31b1b?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/moe-routing-predictability.pdf)
 <!-- ARXIV: add link and badge when the ID is announced -->
+[![HF Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-moe--routing--predictors-yellow?style=for-the-badge)](https://huggingface.co/DaizeDong/moe-routing-predictors)
+[![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-moe--routing--predictor--prompts-yellow?style=for-the-badge)](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-%E2%89%A53.10-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
 
-**Status.** 2026/12: Paper, code, results, trained predictors and prompts released. Frozen at the paper version. Issues welcome.
+<p align="center">
+  <b><a href="https://daizedong.github.io/">Daize Dong</a></b>,
+  <b>Ximeng Sun</b>,
+  <b><a href="https://shwai-he.github.io/">Shwai He</a></b>,
+  <b>Huanwei Di</b>,
+  <b><a href="https://www.ang-li.com/">Ang Li</a></b>,
+  <b>Hongyi Wang</b>,
+  <b>Jiang Liu</b>
+  <br>
+  <i>AMD &nbsp;•&nbsp; Rutgers University &nbsp;•&nbsp; University of Maryland</i>
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/Python-%E2%89%A53.10-blue.svg)](pyproject.toml) [![HF Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-moe--routing--predictors-yellow.svg)](https://huggingface.co/DaizeDong/moe-routing-predictors) [![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-moe--routing--predictor--prompts-yellow.svg)](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts)
+<p align="center">
+  <a href="https://daizedong.github.io/posts/2026/12/moe-routing-predictability/">📝 <b>Paper</b></a> •
+  <a href="#-news">📰 <b>News</b></a> •
+  <a href="#-key-findings">🌟 <b>Findings</b></a> •
+  <a href="#-quick-start">🚀 <b>Quick Start</b></a> •
+  <a href="#-key-results">📊 <b>Results</b></a> •
+  <a href="#-reproduce-the-paper">🔁 <b>Reproduce</b></a> •
+  <a href="#-use-the-trained-predictors">🤗 <b>Predictors</b></a> •
+  <a href="#-measure-a-new-model">🔬 <b>New Model</b></a> •
+  <a href="#-faq">❓ <b>FAQ</b></a> •
+  <a href="#-citation">📄 <b>Citation</b></a>
+</p>
+
+</div>
+
+---
 
 <p align="center">
   <img src="assets/teaser.png" width="800" alt="Two panels. Left, a schematic of one decoding path forking into sampled branches. Right, the ceiling ρ(N) against steps ahead for 16 MoE models, falling from about 0.90 at the next token to about 0.18 at 64 tokens, and the return lift for 11 models, about 7 at the next token and 3.9 at 64 tokens.">
+  <br>
+  <em>Figure 1 of the paper. (a) One decoding path forks into K = 8 sampled branches (four drawn), which share their history and differ only in what they sample. (b) Ceiling ρ(N) for the 16 MoE models, and return lift (how many times more likely than chance an expert selected at one step is selected again N steps later on the decoding path) for the 11 models with a saved decoding path. Single models are in gray and their median in color.</em>
 </p>
 
-*Figure 1 of the paper. (a) One decoding path forks into K = 8 sampled branches (four drawn), which share their history and differ only in what they sample. (b) Ceiling ρ(N) for the 16 MoE models, and return lift (how many times more likely than chance an expert selected at one step is selected again N steps later on the decoding path) for the 11 models with a saved decoding path. Single models are in gray and their median in color.*
+> [!NOTE]
+> **TL;DR.** In 16 MoE models, the generated prefix fixes about 90% of the variance in which experts the next token selects, but only about 18% at 64 tokens ahead. A trained predictor recovers about half of the next-token part, and prediction-driven expert caching saves 12% to 14% of modeled decode time at batch size 1.
 
-**TL;DR.** In 16 MoE models, the generated prefix fixes about 90% of the variance in which experts the next token selects, but only about 18% at 64 tokens ahead. A trained predictor recovers about half of the next-token part, and prediction-driven expert caching saves 12% to 14% of modeled decode time at batch size 1.
+---
 
-**Measures.**
-- **Ceiling ρ(N).** The share of the variance in expert selection N tokens ahead that the generated prefix fixes. No predictor can explain more.
-- **Routing memory τ.** The number of steps over which the prefix's information about future routing falls by a factor of e.
-- **Captured share κ.** The fraction of the ceiling a predictor reaches, so its explained variance is R² = ρ·κ.
-- **Return lift.** How many times more likely than chance an expert selected at one step is selected again N steps later on the decoding path.
+## 📰 News
 
-## Key Findings
+- **2026/12** Paper, code, results, trained predictors and prompts released. Frozen at the paper version. Issues welcome.
 
-- **Ceiling.** The median next-token ceiling ρ(1) is about 0.90, with all 16 models between 0.86 and 0.95. The median ρ(64) is 0.176.
-- **Routing Memory.** τ ranges from 6.9 to 15.5 steps. Within a family, larger models have longer τ, and post-training lengthens τ in all 6 families that release several training stages.
-- **Predictors.** On the 5 fully analyzed checkpoints, the best predictor captures κ = 0.55 of the ceiling at N = 1, falling to 0.26 at N = 4. A linear predictor does better at long range (0.35 at N = 16). At N = 1 the best predictor identifies about 70% of selected experts, compared with about 95% for a perfect predictor. The remaining gap comes almost entirely from tokens not yet sampled.
-- **Systems.** At batch size 1 on a 25 GB/s link, prediction-driven expert caching saves 12% of modeled decode time with a next-step predictor and 14% with a 16-step predictor, against the better of LRU and LFU. At batch size 8 the saving falls to 1.6% to 2.3% with the next-step predictor. Under expert parallelism, composing batches by predicted demand cuts the busiest rank's load by 1.2% to 1.5%.
+---
 
-## Contents
+## 🌟 Key Findings
 
-[Quick Start](#quick-start-reproduce-a-figure-in-1-minute) · [Reproduce the Paper](#reproduce-the-paper) · [Use the Trained Predictors](#use-the-trained-predictors) · [Measure a New Model](#measure-a-new-model) · [Citation](#citation)
+- 📈 **Ceiling.** The median next-token ceiling ρ(1) is about 0.90, with all 16 models between 0.86 and 0.95. The median ρ(64) is 0.176.
+- ⏳ **Routing Memory.** τ ranges from 6.9 to 15.5 steps. Within a family, larger models have longer τ, and post-training lengthens τ in all 6 families that release several training stages.
+- 🎯 **Predictors.** On the 5 fully analyzed checkpoints, the best predictor captures κ = 0.55 of the ceiling at N = 1, falling to 0.26 at N = 4. A linear predictor does better at long range (0.35 at N = 16). At N = 1 the best predictor identifies about 70% of selected experts, compared with about 95% for a perfect predictor. The remaining gap comes almost entirely from tokens not yet sampled.
+- ⚡ **Systems.** At batch size 1 on a 25 GB/s link, prediction-driven expert caching saves 12% of modeled decode time with a next-step predictor and 14% with a 16-step predictor, against the better of LRU and LFU. At batch size 8 the saving falls to 1.6% to 2.3% with the next-step predictor. Under expert parallelism, composing batches by predicted demand cuts the busiest rank's load by 1.2% to 1.5%.
 
-## Quick Start: Reproduce a Figure in 1 Minute
+### Measures
 
-CPU only, no download beyond the Python packages. Python 3.10 or newer.
+| Measure | Meaning |
+| :--- | :--- |
+| **Ceiling ρ(N)** | The share of the variance in expert selection N tokens ahead that the generated prefix fixes. No predictor can explain more. |
+| **Routing Memory τ** | The number of steps over which the prefix's information about future routing falls by a factor of e. |
+| **Captured Share κ** | The fraction of the ceiling a predictor reaches, so its explained variance is R² = ρ·κ. |
+| **Return Lift** | How many times more likely than chance an expert selected at one step is selected again N steps later on the decoding path. |
+
+---
+
+## 🚀 Quick Start
+
+Reproduce a figure in 1 minute. CPU only, no download beyond the Python packages. Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/DaizeDong/moe-routing-predictability && cd moe-routing-predictability
@@ -62,7 +102,9 @@ and `figures/out/fig03_ceiling.png` looks like this:
 
 `python figures/make_all.py --png` redraws all 13 figures in about 12 s.
 
-## Key Results
+---
+
+## 📊 Key Results
 
 ### Headline Claims
 
@@ -114,7 +156,9 @@ Generated by `python -m moerp.summary --markdown`. κ and recall are the linear 
 
 </details>
 
-## Reproduce the Paper
+---
+
+## 🔁 Reproduce the Paper
 
 Every command runs on CPU from the repository root and reads only `results/`.
 
@@ -139,7 +183,7 @@ Every command runs on CPU from the repository root and reads only `results/`.
 
 Figures are written to `figures/out/` as SVG and PDF, and as PNG with `--png`.
 
-## Coverage: What Reproduces from Scratch
+### Coverage: What Reproduces from Scratch
 
 | Part | From Scratch | Notes |
 |---|---|---|
@@ -148,7 +192,9 @@ Figures are written to `figures/out/` as SVG and PDF, and as PNG with `--png`.
 | Signal-trick points in Fig. 8 | Partly | Output averaging, the linear and nonlinear merge and per-head attention signals have no producing script here. The distilled student is produced by `predictors/distill.py` and `predictors/report_distill.py`, though its value is still a constant in the Fig. 8 script. |
 | Raw routing traces and fork captures | Not released | Tens of GB per model. `collect/` regenerates them. |
 
-## Use the Trained Predictors
+---
+
+## 🤗 Use the Trained Predictors
 
 The trained predictors live in [DaizeDong/moe-routing-predictors](https://huggingface.co/DaizeDong/moe-routing-predictors), one folder per predictor under `heads/<model>/<predictor>-N<N>/`, with a small runtime under `code/`. The model card lists every source model with its pinned revision, the held-out results and the exact feature capture. Install the extras with `pip install -e ".[predict]"`.
 
@@ -171,7 +217,9 @@ expert_ids = head.select(probabilities, budget_multiplier=1)    # [1, 26, 6]  = 
 
 To predict experts on a real model, the neural predictors read the residual stream entering each MoE layer. `release_features.FeatureCapture` in the same `code/` folder holds the capture hooks and the feature order, and the [How to Use](https://huggingface.co/DaizeDong/moe-routing-predictors#how-to-use) section of the model card covers both the neural and the linear predictors. The source model itself needs a GPU (Instella-MoE-16B-A3B in BF16 takes about 32 GB of weights).
 
-## Measure a New Model
+---
+
+## 🔬 Measure a New Model
 
 The ceiling and the routing memory need only fork captures. No predictor has to be trained. Steps 2 and 3 need GPUs. Install with `pip install -e ".[gpu]"`.
 
@@ -209,7 +257,7 @@ python measure_ceiling.py --captures data/fork/<name> --model <name> \
     --bias router_bias.npy --n-group <n_group> --topk-group <topk_group>
 ```
 
-## Output Formats
+### Output Formats
 
 `measure_ceiling.py` writes these files to `results_new/<name>/`. Every interval is a 95% bootstrap interval over prompts. `layer` is a MoE-layer index, `early`, `middle`, `late` or `all`. `cohort` is `horizon_complete` (forks whose branches reach the lead) or `complete64` (forks with all 64 steps).
 
@@ -235,7 +283,9 @@ python measure_ceiling.py --captures data/fork/<name> --model <name> \
 
 It also writes `rho_memory.csv` (an exponential fit of ρ(N)) and `stats.npz` (per-fork statistics, reused on the next run unless `--reextract`). `results/README.md` documents every file in `results/`.
 
-## Repository Layout
+---
+
+## 📦 Repository Layout
 
 | Path | Purpose | Code or Released Data |
 |---|---|---|
@@ -250,7 +300,9 @@ It also writes `rho_memory.csv` (an exponential fit of ρ(N)) and `stats.npz` (p
 
 `tests/test_ceiling.py` checks the fork estimators on synthetic arrays (`python tests/test_ceiling.py`, under a second).
 
-## FAQ
+---
+
+## ❓ FAQ
 
 **Can you predict which experts an MoE model will activate for the next token?**
 Mostly. The past fixes a median of about 90% of next-token routing variance across 16 MoE models. A trained predictor captures κ = 0.55 of that ceiling and names about 70% of the selected experts, where a perfect predictor would name about 95%.
@@ -279,14 +331,20 @@ OLMoE-1B-7B-0125-Instruct, DeepSeek-V2-Lite-Chat, Instella-MoE-16B-A3B-SFT and -
 **Is there an arXiv version?**
 Pending. The blog post and PDF above are the paper of record until the arXiv ID is announced.
 
-## Known Issues
+---
+
+## ⚠️ Known Issues
 
 - NumPy 2.0 or newer is required, since `moerp.composition` uses `np.bitwise_count`.
 - Numba writes its compilation cache next to `moerp/cache.py`. On a read-only install, set `NUMBA_CACHE_DIR` to a writable folder.
 - On Windows, run the commands without a `PYTHONPATH=.` prefix, which `pip install -e .` makes unnecessary.
 - Newer models need a recent `transformers` release, and Inkling-2-Mini needs a specific build. `collect/models.yaml` gives the details per model.
 
-## Citation
+---
+
+## 📄 Citation
+
+If you find this work, code or results useful, please cite:
 
 ```bibtex
 @misc{dong2026moeroutingpredictability,
@@ -301,6 +359,8 @@ Pending. The blog post and PDF above are the paper of record until the arXiv ID 
 
 `CITATION.cff` drives the "Cite this repository" button on GitHub.
 
-## License
+---
+
+## ⚖️ License
 
 The code is under the MIT License (see `LICENSE`). The prompts and the trained predictors carry the terms on their Hugging Face cards, and the licenses of the upstream datasets and source models apply.
