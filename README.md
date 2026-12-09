@@ -50,10 +50,15 @@ python figures/make_all.py --png                        # all 13 figures, about 
 
 ## Trained Predictors
 
-| Source Models | Predictors | Checkpoint |
-| :---: | :---: | :---: |
-| 5 fully analyzed checkpoints (Instella-MoE-16B-A3B SFT and Think, Moonlight-16B-A3B-Instruct, Qwen3-30B-A3B Instruct and Thinking 2507) | Neural, distilled and linear | <a href="https://huggingface.co/DaizeDong/moe-routing-predictors"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Open In HuggingFace-yellow"/></a> |
-| 8 more models (OLMoE, DeepSeek-V2-Lite, gpt-oss-20b, Inkling-2-Mini, Kimi-Linear, Ling-mini-2.0, DeepSeek-V3-Base, DeepSeek-R1-Zero) | Linear | <a href="https://huggingface.co/DaizeDong/moe-routing-predictors"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Open In HuggingFace-yellow"/></a> |
+All predictors are in [DaizeDong/moe-routing-predictors](https://huggingface.co/DaizeDong/moe-routing-predictors), one folder per source model, predictor and lead `N`:
+
+- **Linear predictor** (`linear-stack-N<N>`). Ridge regression over all signal families, for all 13 source models.
+- **Streaming MLP** (`nonlinear-scale-full-mlp-N<N>`). Reads the current state and a window of recent routing.
+- **Streaming Transformer** (`nonlinear-scale-full-tf1-N<N>`). One layer attending over the history of hidden states and their routing.
+- **Searched Transformer** (`arch-v1-N<N>`). Shape searched for each model and lead, the best predictor at `N = 1`.
+- **Distilled students** (`distill-*`). Low-latency predictors distilled from the best neural predictor.
+
+The three neural predictors and the students cover the five fully analyzed checkpoints (Instella-MoE-16B-A3B SFT and Think, Moonlight-16B-A3B-Instruct, Qwen3-30B-A3B Instruct and Thinking 2507). The [model card](https://huggingface.co/DaizeDong/moe-routing-predictors) lists every folder, the data ablations and the source-model revisions.
 
 ```python
 from huggingface_hub import snapshot_download
