@@ -2,15 +2,16 @@
 
 # How Predictable Is Expert Routing in MoE Models?
 
-[![Paper](https://img.shields.io/badge/Paper-Blog-0d6b5d?style=for-the-badge&logo=readthedocs&logoColor=white)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/)
-[![PDF](https://img.shields.io/badge/Paper-PDF-b31b1b?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/moe-routing-predictability.pdf)
+[![Paper](https://img.shields.io/badge/Paper-Blog-0d6b5d.svg)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/)
+[![PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/moe-routing-predictability.pdf)
 <!-- ARXIV: add link and badge when the ID is announced -->
-[![HF Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-moe--routing--predictors-yellow?style=for-the-badge)](https://huggingface.co/DaizeDong/moe-routing-predictors)
-[![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-moe--routing--predictor--prompts-yellow?style=for-the-badge)](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts)
+[![HF Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Predictors-yellow.svg)](https://huggingface.co/DaizeDong/moe-routing-predictors)
+[![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Prompts-yellow.svg)](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-<b><a href="https://daizedong.github.io/">Daize Dong</a></b>, <b>Ximeng Sun</b>, <b><a href="https://shwai-he.github.io/">Shwai He</a></b>, <b>Huanwei Di</b>, <b><a href="https://www.ang-li.com/">Ang Li</a></b>, <b>Hongyi Wang</b>, <b>Jiang Liu</b>
-<br>
-<i>AMD &nbsp;•&nbsp; Rutgers University &nbsp;•&nbsp; University of Maryland</i>
+**[Daize Dong](https://daizedong.github.io/), [Ximeng Sun](https://sunxm2357.github.io/), [Shwai He](https://shwai-he.github.io/), [Huanwei Di](https://openreview.net/profile?id=~Huanwei_Di1), [Ang Li](https://www.ang-li.com/), [Hongyi Wang](https://hwang595.github.io/), [Jiang Liu](https://joellliu.github.io/)**
+
+*AMD &nbsp;•&nbsp; Rutgers University &nbsp;•&nbsp; University of Maryland*
 
 </div>
 
