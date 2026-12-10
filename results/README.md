@@ -8,7 +8,7 @@ Raw routing traces, fork captures, predictor weights and bootstrap arrays are no
 
 | Paper Item | File | Row |
 |---|---|---|
-| Fig. 1 (b) | `models/all_models_rho.csv`, `models/expert_consistency.csv` | all 16 models; `metric == trunk_lift` |
+| Fig. 1 (b) | `models/all_models_rho.csv`, `models/expert_consistency.csv` | ρ: all 16 models; return lift: the 11 models whose decoding path was saved, `metric == trunk_lift` |
 | Fig. 3 | `models/all_models_rho.csv` | one model per curve, N = 1 to 64 |
 | Fig. 4, Table 2 | `models/all_models_summary.csv` | `rho1`, `rho64`, `tau`, `linear_capture_N1`, `linear_recall_N1` |
 | Fig. 5 | `models/expert_consistency.csv` | `trunk_lift`, `branch_all8_union_fraction`, `window64_working_set_fraction` |
@@ -90,7 +90,7 @@ Expert-cache replay and kernel cost.
 | `belady_bounds.csv` | replay counters (tokens, bytes, hits, hit_rate), timing means, model, batch, profile, cache_over_k, policy, bytes_saved_vs_lru_pct, byte_bound_saved_pct, latency savings | Text: Belady's offline optimum moves 52% fewer bytes than LRU at a cache of 4k experts per layer and batch size 1, 35% to 52% than LRU across cache sizes at B = 1 and 41 to 62% across B = 1, 8, 32 (`bytes_saved_vs_lru_pct`). |
 | `kappa_vs_capture.csv` | line, model, batch, cache_over_k, N, kappa_over_rho, oracle_gap_capture_ratio, bytes_per_token | Text: of 66 comparisons where one predictor had a higher κ than another, only 28 also moved fewer bytes. |
 | `kernel_curves.csv` | width, n, split, gpu_median_us, gpu_p90_us, wall_median_us, affine_pred_us, eager_gpu_median_us | Measured expert kernel time against token count n. |
-| `kernel_summary.json` | seed, bootstrap count, per width: alpha_us, beta_us_per_token, n_star with intervals, validation error | Text: kernel time stays flat until about 300 to 450 tokens (`n_star` = 284.7 at width 1408 and 445.8 at width 768). |
+| `kernel_summary.json` | seed, bootstrap count, per width: alpha_us, beta_us_per_token, n_star with intervals, validation error | Text: kernel time stays flat until about 280 to 450 tokens (`n_star` = 284.7 at width 1408 and 445.8 at width 768). |
 
 ## composition/
 

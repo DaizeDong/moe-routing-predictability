@@ -48,6 +48,12 @@
   ],
   "related_identifiers": [
     {
+      "identifier": "arXiv:2612.13265",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "scheme": "arxiv"
+    },
+    {
       "identifier": "https://daizedong.github.io/posts/2026/12/moe-routing-predictability/",
       "relation": "isSupplementTo",
       "resource_type": "publication-other",

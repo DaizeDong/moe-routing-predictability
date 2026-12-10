@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this code or these results, please cite the report below."
+message: "If you use this code or these results, please cite the paper below."
 title: "How Predictable Is Expert Routing in MoE Models?"
 type: software
 authors:
@@ -39,9 +39,16 @@ keywords:
   - LLM inference
   - sparse models
   - interpretability
-# ARXIV/DOI: add `identifiers` and `doi` here once the arXiv ID and the Zenodo DOI exist.
+doi: 10.48550/arXiv.2612.13265
+identifiers:
+  - type: url
+    value: "https://arxiv.org/abs/2612.13265"
+    description: arXiv abstract page
+  - type: doi
+    value: 10.48550/arXiv.2612.13265
+    description: arXiv DOI
 preferred-citation:
-  type: report
+  type: article
   title: "How Predictable Is Expert Routing in MoE Models?"
   authors:
     - family-names: Dong
@@ -60,6 +67,6 @@ preferred-citation:
       given-names: Jiang
   year: 2026
   month: 12
-  url: "https://daizedong.github.io/posts/2026/12/moe-routing-predictability/"
-  institution:
-    name: "AMD, Rutgers University and University of Maryland"
+  url: "https://arxiv.org/abs/2612.13265"
+  doi: 10.48550/arXiv.2612.13265
+  journal: "arXiv preprint arXiv:2612.13265"

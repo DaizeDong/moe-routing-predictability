@@ -2,8 +2,7 @@
 
 # How Predictable Is Expert Routing in MoE Models?
 
-[![Paper](https://img.shields.io/badge/Paper-Blog-0d6b5d.svg)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/) [![PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/moe-routing-predictability.pdf) [![HF Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Predictors-yellow.svg)](https://huggingface.co/DaizeDong/moe-routing-predictors) [![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Prompts-yellow.svg)](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-<!-- ARXIV: add the arXiv badge to the line above when the ID is announced -->
+[![arXiv](https://img.shields.io/badge/arXiv-2612.13265-b31b1b.svg)](https://arxiv.org/abs/2612.13265) [![Paper](https://img.shields.io/badge/Paper-Blog-0d6b5d.svg)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/) [![PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/moe-routing-predictability.pdf) [![HF Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Predictors-yellow.svg)](https://huggingface.co/DaizeDong/moe-routing-predictors) [![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Prompts-yellow.svg)](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **[Daize Dong](https://daizedong.github.io/), [Ximeng Sun](https://sunxm2357.github.io/), [Shwai He](https://shwai-he.github.io/), [Huanwei Di](https://openreview.net/profile?id=~Huanwei_Di1), [Ang Li](https://www.ang-li.com/), [Hongyi Wang](https://hwang595.github.io/), [Jiang Liu](https://joellliu.github.io/)**
 
@@ -91,13 +90,12 @@ python measure_ceiling.py --captures data/fork/<name> --model <name> --prompts d
 ## Citation
 
 ```bibtex
-@misc{dong2026moeroutingpredictability,
-  title  = {How Predictable Is Expert Routing in {MoE} Models?},
-  author = {Dong, Daize and Sun, Ximeng and He, Shwai and Di, Huanwei and Li, Ang and Wang, Hongyi and Liu, Jiang},
-  year   = {2026},
-  month  = dec,
-  note   = {Technical report},
-  url    = {https://daizedong.github.io/posts/2026/12/moe-routing-predictability/}
+@article{dong2026moeroutingpredictability,
+  title   = {How Predictable Is Expert Routing in {MoE} Models?},
+  author  = {Dong, Daize and Sun, Ximeng and He, Shwai and Di, Huanwei and Li, Ang and Wang, Hongyi and Liu, Jiang},
+  journal = {arXiv preprint arXiv:2612.13265},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.13265}
 }
 ```
 

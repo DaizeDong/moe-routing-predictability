@@ -156,7 +156,7 @@ No for figures and tables, which redraw on CPU from `results/` in about 12 s. Ye
 OLMoE-1B-7B-0125-Instruct, DeepSeek-V2-Lite-Chat, Instella-MoE-16B-A3B-SFT and -Think, Moonlight-16B-A3B-Instruct, Kimi-Linear-48B-A3B-Instruct, Ling-mini-2.0, gpt-oss-20b and -120b, Inkling-2-Mini, Qwen3-30B-A3B-Instruct-2507 and -Thinking-2507, Qwen3-Next-80B-A3B-Instruct, GLM-4.5-Air, GLM-4.5 and MiMo-V2.6-Flash, from 6.9B to 355B parameters. DeepSeek-V3-Base and DeepSeek-R1-Zero (671B) extend the ceiling and linear-predictor results.
 
 **Is there an arXiv version?**
-Pending. The blog post and PDF above are the paper of record until the arXiv ID is announced.
+Yes, [arXiv:2612.13265](https://arxiv.org/abs/2612.13265). The blog post carries the same paper with interactive figures.
 
 ## Known Issues
 

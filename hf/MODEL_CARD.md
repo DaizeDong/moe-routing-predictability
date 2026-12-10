@@ -3,6 +3,7 @@ license: mit
 library_name: pytorch
 pipeline_tag: other
 tags:
+  - arxiv:2612.13265
   - mixture-of-experts
   - moe
   - expert-routing
@@ -34,6 +35,7 @@ datasets:
 
 Trained expert routing predictors from **"How Predictable Is Expert Routing in MoE Models?"** by Daize Dong, Ximeng Sun, Shwai He, Huanwei Di, Ang Li, Hongyi Wang, and Jiang Liu (AMD, Rutgers University, and University of Maryland).
 
+- Paper: [arXiv:2612.13265](https://arxiv.org/abs/2612.13265)
 - Blog post: [How Predictable Is Expert Routing in MoE Models?](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/)
 - Code: [DaizeDong/moe-routing-predictability](https://github.com/DaizeDong/moe-routing-predictability)
 - Prompts: [DaizeDong/moe-routing-predictor-prompts](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts)
@@ -163,12 +165,11 @@ The predictors and the bundled code are released under the MIT License. Each sou
 ## Citation
 
 ```bibtex
-@misc{dong2026moeroutingpredictability,
-  title  = {How Predictable Is Expert Routing in {MoE} Models?},
-  author = {Dong, Daize and Sun, Ximeng and He, Shwai and Di, Huanwei and Li, Ang and Wang, Hongyi and Liu, Jiang},
-  year   = {2026},
-  month  = dec,
-  note   = {Technical report},
-  url    = {https://daizedong.github.io/posts/2026/12/moe-routing-predictability/}
+@article{dong2026moeroutingpredictability,
+  title   = {How Predictable Is Expert Routing in {MoE} Models?},
+  author  = {Dong, Daize and Sun, Ximeng and He, Shwai and Di, Huanwei and Li, Ang and Wang, Hongyi and Liu, Jiang},
+  journal = {arXiv preprint arXiv:2612.13265},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.13265}
 }
 ```
