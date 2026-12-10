@@ -11,7 +11,7 @@
 </div>
 
 <p align="center">
-  <img src="assets/teaser.png" width="800" alt="Left, one decoding path forking into sampled branches. Right, the ceiling of routing predictability for 16 MoE models, falling from about 0.90 at the next token to about 0.18 at 64 tokens.">
+  <img src="assets/teaser.png" width="800" alt="Left, one decoding path forking into sampled branches. Right, the ceiling of routing predictability for 16 chat MoE models, falling from about 0.90 at the next token to about 0.18 at 64 tokens.">
 </p>
 
 ## Introduction

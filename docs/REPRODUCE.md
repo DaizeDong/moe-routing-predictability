@@ -11,9 +11,9 @@ Details behind the main README: where every headline number comes from, the per-
 
 | Claim | Value | Scope | Source File and Row (in `results/`) | Paper Item |
 |---|---|---|---|---|
-| Next-token ceiling ρ(1) | median 0.90 (0.86 to 0.95) | 16 MoE models | `models/all_models_summary.csv`, `rho1`, rows `chat == 1` | Fig. 3, Fig. 4, Table 2 |
-| Ceiling 64 steps ahead ρ(64) | median 0.176 (0.12 to 0.33) | 16 MoE models | same file, `rho64` | Fig. 3, Fig. 4, Table 2 |
-| Routing memory τ | 6.9 to 15.5 steps | 16 MoE models | same file, `tau` | Fig. 4, Table 2 |
+| Next-token ceiling ρ(1) | median 0.90 (0.86 to 0.95) | 16 chat MoE models | `models/all_models_summary.csv`, `rho1`, rows `chat == 1` | Fig. 3, Fig. 4, Table 2 |
+| Ceiling 64 steps ahead ρ(64) | median 0.176 (0.12 to 0.33) | 16 chat MoE models | same file, `rho64` | Fig. 3, Fig. 4, Table 2 |
+| Routing memory τ | 6.9 to 15.5 steps | 16 chat MoE models | same file, `tau` | Fig. 4, Table 2 |
 | Captured share κ of the best predictor at N = 1, 2, 4 | 0.55, 0.39, 0.26 | 5 fully analyzed checkpoints | `predictors/head_scores.csv`, `model == macro_mean`, `predictor == head`, `kappa_over_rho_matched` | Fig. 6 |
 | Captured share κ at N = 16 (linear predictor) | 0.35 | 5 fully analyzed checkpoints | `predictors/linear_stack_scores.csv`, mean of the five per-model `capture` values at N = 16 | Fig. 6, Fig. 7 |
 | Perfect-predictor recall at N = 1 | about 95% (94.3% to 96.4% plug-in) | 5 fully analyzed checkpoints | `ceiling/recall_layer_all.csv`, `cohort == horizon_complete`, `N == 1`, `budget_over_k == 1`, `recall_star_plugin` | Section 4.1 |
@@ -132,7 +132,7 @@ It also writes `rho_memory.csv` (an exponential fit of ρ(N)) and `stats.npz` (p
 ## FAQ
 
 **Can you predict which experts an MoE model will activate for the next token?**
-Mostly. The past fixes a median of about 90% of next-token routing variance across 16 MoE models. A trained predictor captures κ = 0.55 of that ceiling and names about 70% of the selected experts, where a perfect predictor would name about 95%.
+Mostly. The past fixes a median of about 90% of next-token routing variance across 16 chat MoE models. A trained predictor captures κ = 0.55 of that ceiling and names about 70% of the selected experts, where a perfect predictor would name about 95%.
 
 **How many tokens ahead can MoE expert routing be predicted?**
 A few dozen. The median ceiling falls from about 0.90 at the next token to about 0.18 at 64 tokens, and routing memory τ is 6.9 to 15.5 steps. Expert usage over a whole 64-token window stays about as predictable as the next token on the five fully analyzed checkpoints (Section 4.4).
