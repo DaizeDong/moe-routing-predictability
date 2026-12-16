@@ -3,7 +3,7 @@
 Every figure of the paper, named by its number (written as SVG and PDF, plus PNG with --png):
   fig01_hero          (a) forking schematic, (b) median ceiling and return lift against steps ahead
   fig02_fork          forking a decoding state into eight sampled branches (no data)
-  fig03_ceiling       ceiling rho(N) against steps ahead for each of the sixteen MoE models
+  fig03_ceiling       ceiling rho(N) against steps ahead for each of the sixteen chat MoE models
   fig04_overview      ceiling at N = 1 and 64, routing memory tau and linear captured share per model
   fig05_experts       (a) return lift, (b) branch agreement, (c) experts used in a 64-token window
   fig06_captured      routing variance split by the best predictor at N = 1, 2, 4 and 16

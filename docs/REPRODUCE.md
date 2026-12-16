@@ -12,7 +12,7 @@ Details behind the main README: where every headline number comes from, the per-
 | Claim | Value | Scope | Source File and Row (in `results/`) | Paper Item |
 |---|---|---|---|---|
 | Next-token ceiling ρ(1) | median 0.90 (0.86 to 0.95) | 16 chat MoE models | `models/all_models_summary.csv`, `rho1`, rows `chat == 1` | Fig. 3, Fig. 4, Table 2 |
-| Ceiling 64 steps ahead ρ(64) | median 0.176 (0.12 to 0.33) | 16 chat MoE models | same file, `rho64` | Fig. 3, Fig. 4, Table 2 |
+| Ceiling 64 steps ahead ρ(64) | median about 0.18 (0.12 to 0.33) | 16 chat MoE models | same file, `rho64` | Fig. 3, Fig. 4, Table 2 |
 | Routing memory τ | 6.9 to 15.5 steps | 16 chat MoE models | same file, `tau` | Fig. 4, Table 2 |
 | Captured share κ of the best predictor at N = 1, 2, 4 | 0.55, 0.39, 0.26 | 5 fully analyzed checkpoints | `predictors/head_scores.csv`, `model == macro_mean`, `predictor == head`, `kappa_over_rho_matched` | Fig. 6 |
 | Captured share κ at N = 16 (linear predictor) | 0.35 | 5 fully analyzed checkpoints | `predictors/linear_stack_scores.csv`, mean of the five per-model `capture` values at N = 16 | Fig. 6, Fig. 7 |

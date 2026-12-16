@@ -104,10 +104,13 @@ These license decisions are conservative and grant no rights beyond those of the
 
 ```bibtex
 @article{dong2026moeroutingpredictability,
-  title   = {How Predictable Is Expert Routing in {MoE} Models?},
-  author  = {Dong, Daize and Sun, Ximeng and He, Shwai and Di, Huanwei and Li, Ang and Wang, Hongyi and Liu, Jiang},
-  journal = {arXiv preprint arXiv:2612.13265},
-  year    = {2026},
-  url     = {https://arxiv.org/abs/2612.13265}
+  title         = {How Predictable Is Expert Routing in {MoE} Models?},
+  author        = {Dong, Daize and Sun, Ximeng and He, Shwai and Di, Huanwei and Li, Ang and Wang, Hongyi and Liu, Jiang},
+  journal       = {arXiv preprint arXiv:2612.13265},
+  year          = {2026},
+  url           = {https://arxiv.org/abs/2612.13265},
+  eprint        = {2612.13265},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG}
 }
 ```

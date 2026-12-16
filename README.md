@@ -16,9 +16,9 @@
 
 ## Introduction
 
-How much of a model's future computation is already decided by its past? We measure it on expert routing in 16 Mixture-of-Experts (MoE) models. At a decoding step we fork 8 sampled branches that share their history, so the spread between branches is what sampling decides and the rest is fixed by the past. The share fixed by the past is the **ceiling** of any predictor that only sees the past.
+How much of a model's future computation is already decided by its past? We measure it on expert routing in 18 Mixture-of-Experts (MoE) models. At a decoding step we fork 8 sampled branches that share their history, so the spread between branches is what sampling decides and the rest is fixed by the past. The share fixed by the past is the **ceiling** of any predictor that only sees the past.
 
-- About 90% of expert activation is predictable for the next token, and about 18% after 64 steps.
+- About 90% of expert activation is predictable for the next token, and about 17% after 64 steps.
 - A trained predictor recovers about half of the next-token ceiling. The remainder depends on tokens not yet sampled.
 - The same experts keep returning, so expert usage over a 64-token window stays about as predictable as the next token.
 - For a single user on a slow link, caching experts with predicted routes saves 12% to 14% of modeled decode time. Batched serving gains little.

@@ -1,7 +1,7 @@
 {
   "title": "How Predictable Is Expert Routing in MoE Models? Code and Results",
   "upload_type": "software",
-  "description": "<p>Code, aggregated results and trained predictors for the paper <em>How Predictable Is Expert Routing in MoE Models?</em> The paper asks how much of a Mixture-of-Experts (MoE) model's future computation is already decided by its past. Across sixteen MoE models, about 90% of expert activation is predictable for the next token and about 18% after 64 steps. A trained predictor recovers about half of this predictability for the next step, and prediction saves 12% to 14% of modeled decode time when caching experts for a single user over a slow link.</p>",
+  "description": "<p>Code, aggregated results and trained predictors for the paper <em>How Predictable Is Expert Routing in MoE Models?</em> The paper asks how much of a Mixture-of-Experts (MoE) model's future computation is already decided by its past. Across eighteen MoE models, about 90% of expert activation is predictable for the next token and about 17% after 64 steps. A trained predictor recovers about half of this predictability for the next step, and prediction saves 12% to 14% of modeled decode time when caching experts for a single user over a slow link.</p>",
   "creators": [
     {
       "name": "Dong, Daize",

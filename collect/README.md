@@ -8,7 +8,7 @@ These scripts produce the raw routing data behind the ceiling and routing-memory
 | `fork_generate.py` | Samples the decoding path and the branches with vLLM. |
 | `fork_capture.py` | Replays each branch in Hugging Face Transformers with router hooks and saves routes, candidate scores and fork states. |
 | `integrity.py` | Per-file checks used by the capture, and a CPU audit of a finished model folder. |
-| `models.yaml` | Eleven of the sixteen MoE models (the five fully analyzed checkpoints and the six further models) with Hugging Face repo ids and the pinned revisions of the original run. gpt-oss-120b, GLM-4.5, GLM-4.5-Air, Qwen3-Next-80B-A3B-Instruct and MiMo-V2.6-Flash have no entry yet. |
+| `models.yaml` | Eleven of the sixteen chat MoE models (the five fully analyzed checkpoints and the six further models) with Hugging Face repo ids and the pinned revisions of the original run. gpt-oss-120b, GLM-4.5, GLM-4.5-Air, Qwen3-Next-80B-A3B-Instruct and MiMo-V2.6-Flash have no entry yet. |
 | `models.py` | Resolves a `models.yaml` key to its repo id and revision. |
 | `instella_vllm.py` | vLLM registration shim for Instella-MoE, which vLLM does not support natively. Loaded automatically. |
 

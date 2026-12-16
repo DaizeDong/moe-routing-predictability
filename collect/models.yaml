@@ -1,4 +1,4 @@
-# Eleven of the sixteen MoE models of the paper: the five fully analyzed checkpoints
+# Eleven of the sixteen chat MoE models of the paper: the five fully analyzed checkpoints
 # (group fork10) and the six further models (group newer).
 # Each key is also the default output folder name under data/fork/.
 # revision: the Hugging Face commit the original collection used. Pass it to

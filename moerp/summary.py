@@ -1,4 +1,4 @@
-"""Print Table 2 of the paper and the medians over the sixteen MoE models.
+"""Print Table 2 of the paper and the medians over the sixteen chat MoE models.
 
 Usage:
   python -m moerp.summary              # plain text
