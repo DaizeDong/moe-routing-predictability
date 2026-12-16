@@ -1,0 +1,10 @@
+# How Predictable Is Expert Routing in MoE Models?
+
+> We measure how much of an MoE model's future expert routing its decoding history already fixes, across eighteen MoE models, and how much of that a trained predictor recovers on five of them.
+
+- [arxiv](https://arxiv.org/abs/2612.13265)
+- [paper](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/)
+- [pdf](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/moe-routing-predictability.pdf)
+- [code](https://github.com/DaizeDong/moe-routing-predictability)
+- [model](https://huggingface.co/DaizeDong/moe-routing-predictors)
+- [data](https://huggingface.co/datasets/DaizeDong/moe-routing-predictor-prompts)
