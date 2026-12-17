@@ -44,7 +44,7 @@ fig = plt.figure(figsize=(12.8, 6.4), dpi=100)
 fig.patch.set_facecolor("white")
 fig.text(0.05, 0.88, "How Predictable Is\nExpert Routing\nin MoE Models?", fontsize=38, color=M.INK, va="top",
          fontweight="bold", linespacing=1.15)
-fig.text(0.05, 0.42, "≈90% next token, ≈18% at 64 tokens,\n16 MoE models", fontsize=22, color=M.VIOLET, va="top",
+fig.text(0.05, 0.42, "≈90% next token, ≈18% at 64 tokens,\n16 chat MoE models", fontsize=22, color=M.VIOLET, va="top",
          linespacing=1.3)
 fig.text(0.05, 0.22, "Code, results and trained predictors", fontsize=16, color=M.MUTED, va="top")
 fig.text(0.05, 0.14, "github.com/DaizeDong/moe-routing-predictability", fontsize=16, color=M.INK, va="top")
