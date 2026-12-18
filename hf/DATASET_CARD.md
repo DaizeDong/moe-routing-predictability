@@ -33,7 +33,7 @@ configs:
 
 # MoE Routing Predictor Prompts
 
-The 1,000 prompts of the five fully analyzed checkpoints in **"How Predictable Is Expert Routing in MoE Models?"** by Daize Dong, Ximeng Sun, Shwai He, Huanwei Di, Ang Li, Hongyi Wang, and Jiang Liu (AMD, Rutgers University, and University of Maryland).
+The 1,000 prompts of the five fully analyzed checkpoints in **"How Predictable Is Expert Routing in MoE Models?"** by Daize Dong, Ximeng Sun, Shwai He, Huanwei Di, Ang Li, Hongyi Wang, and Jiang Liu.
 
 - Paper: [arXiv:2612.13265](https://arxiv.org/abs/2612.13265)
 - Blog post: [How Predictable Is Expert Routing in MoE Models?](https://daizedong.github.io/posts/2026/12/moe-routing-predictability/)

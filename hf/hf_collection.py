@@ -16,8 +16,7 @@ import argparse
 NAMESPACE = "DaizeDong"
 TITLE = "How Predictable Is Expert Routing in MoE Models?"
 DESCRIPTION = ("Trained expert-routing predictors and the 1,000 prompts from the paper "
-               "by Daize Dong, Ximeng Sun, Shwai He, Huanwei Di, Ang Li, Hongyi Wang and Jiang Liu "
-               "(AMD, Rutgers University and University of Maryland).")
+               "by Daize Dong, Ximeng Sun, Shwai He, Huanwei Di, Ang Li, Hongyi Wang and Jiang Liu.")
 ITEMS = [
     ("DaizeDong/moe-routing-predictors", "model",
      "Trained predictors that score the experts of every MoE layer N steps ahead."),

@@ -6,8 +6,6 @@
 
 **[Daize Dong](https://daizedong.github.io/), [Ximeng Sun](https://sunxm2357.github.io/), [Shwai He](https://shwai-he.github.io/), [Huanwei Di](https://openreview.net/profile?id=~Huanwei_Di1), [Ang Li](https://www.ang-li.com/), [Hongyi Wang](https://hwang595.github.io/), [Jiang Liu](https://joellliu.github.io/)**
 
-*AMD &nbsp;•&nbsp; Rutgers University &nbsp;•&nbsp; University of Maryland*
-
 </div>
 
 <p align="center">

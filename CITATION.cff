@@ -5,25 +5,18 @@ type: software
 authors:
   - family-names: Dong
     given-names: Daize
-    affiliation: AMD and Rutgers University
   - family-names: Sun
     given-names: Ximeng
-    affiliation: AMD
   - family-names: He
     given-names: Shwai
-    affiliation: University of Maryland
   - family-names: Di
     given-names: Huanwei
-    affiliation: Rutgers University
   - family-names: Li
     given-names: Ang
-    affiliation: University of Maryland
   - family-names: Wang
     given-names: Hongyi
-    affiliation: Rutgers University
   - family-names: Liu
     given-names: Jiang
-    affiliation: AMD
 date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/DaizeDong/moe-routing-predictability"
